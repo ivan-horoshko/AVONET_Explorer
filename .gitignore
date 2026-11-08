@@ -1,0 +1,12 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Raw data from ELEData.zip (too large for git, see data/README.md)
+data/raw/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.log
