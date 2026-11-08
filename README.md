@@ -7,6 +7,32 @@ Made by:
 - Gonçalo Silva 115950
 - Ivan Horoshko 120603
 
+## How to run
+
+Requirements: [Node.js](https://nodejs.org) 22 or newer (includes npm).
+
+```sh
+git clone git@github.com:ivan-horoshko/AVONET_Explorer.git
+cd AVONET_Explorer
+npm install      # install the dependencies
+npm run dev      # start the development server
+```
+
+Then open the address printed in the terminal (usually <http://localhost:5173>).
+
+The converted data in `public/data/` is already in the repository, so the original data files are
+not needed to run the site.
+
+### Other commands
+
+| Command           | What it does                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| `npm run build`   | Builds the site into `dist/` (static files, can be hosted anywhere)                    |
+| `npm run preview` | Serves the built `dist/` locally, to check the build                                   |
+| `npm run data`    | Rebuilds `public/data/` from the original files (see [data/README.md](data/README.md)) |
+| `npm run lint`    | Checks the code with ESLint                                                            |
+| `npm run format`  | Formats the code with Prettier                                                         |
+
 ## Project structure
 
 ```
