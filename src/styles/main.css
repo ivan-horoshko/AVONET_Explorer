@@ -140,7 +140,7 @@ body.app .topbar-in {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) 360px; /* sidebar | views | details */
+  grid-template-columns: 280px minmax(0, 1fr) 360px; /* sidebar | views | details */
   grid-template-rows: minmax(0, 1fr) 32px; /* content | status bar */
 }
 
@@ -247,18 +247,41 @@ body.app .topbar-in {
 }
 
 /* ---------- Species search ---------- */
+/* Sidebar parts depend on the open view: Trait and Species shown for Map and Groups,
+   Find a species for Compare. */
+.workspace:not([data-tab='compare']) .find-species,
+.workspace[data-tab='compare'] .overview-only {
+  display: none;
+}
+
 .search {
   position: relative; /* the suggestion list is positioned below the input */
+  display: flex;
+  gap: 6px;
 }
 
 .search input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   font: inherit;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--rule);
   border-radius: 8px;
   padding: 6px 9px;
+}
+
+.add-button {
+  flex: none;
+  width: 32px;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  cursor: pointer;
 }
 
 .suggestions {
@@ -372,4 +395,210 @@ body.app .topbar-in {
   border-radius: 6px;
   font-size: 12px;
   line-height: 1.4;
+}
+
+.trait-table tr.current td {
+  font-weight: 700;
+}
+
+/* ---------- Menus (sidebar and toolbars) ---------- */
+.sidebar select,
+.toolbar select {
+  font: inherit;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+
+.sidebar select {
+  width: 100%;
+}
+
+/* A filter that is set gets a blue outline. */
+.sidebar select.active {
+  border-color: var(--a);
+  box-shadow: 0 0 0 1px var(--a);
+}
+
+.side-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.field {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.link-button {
+  font: inherit;
+  font-size: 12px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--a);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Groups view ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+}
+
+.toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.swatch.box {
+  background: var(--box-fill);
+  border: 1.5px solid var(--a);
+}
+
+.swatch.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.chart {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.boxplot {
+  display: block;
+}
+
+.boxplot text {
+  font-family: var(--body);
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+
+.boxplot .axis text {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.boxplot .axis line {
+  stroke: var(--rule);
+  stroke-dasharray: 2 3;
+}
+
+.boxplot .axis .domain {
+  stroke: var(--rule);
+}
+
+.boxplot .header {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+.boxplot .count {
+  font-family: var(--mono);
+}
+
+.boxplot .group-name {
+  fill: var(--ink);
+}
+
+.boxplot .group-name.chosen {
+  font-weight: 700;
+}
+
+.boxplot .whisker {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+
+.boxplot .dot {
+  fill: var(--dot);
+  fill-opacity: 0.55;
+  cursor: pointer;
+}
+
+.boxplot .box {
+  fill: var(--box-fill);
+  fill-opacity: 0.75;
+  stroke: var(--a);
+  stroke-width: 1.5;
+}
+
+/* The median and mean are drawn on top of the box; the mouse passes through them to the box. */
+.boxplot .median {
+  stroke: var(--a);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.mean {
+  fill: var(--b);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.boxplot .selected {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+/* Rows that can be clicked to filter, and groups that are not the chosen filter. */
+.boxplot .row-bg {
+  fill: transparent;
+}
+
+.boxplot .row.clickable {
+  cursor: pointer;
+}
+
+.boxplot .row.clickable:hover .row-bg {
+  fill: var(--chip);
+}
+
+.boxplot .row.dimmed {
+  opacity: 0.4;
 }

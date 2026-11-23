@@ -1,5 +1,5 @@
-// Species search: a text box with a list of suggestions below it.
-// Calls onPick(species) when the user clicks a suggestion or presses Enter.
+// Species search: a text box with a list of suggestions below it, and a "+" button.
+// Calls onPick(species) when the user clicks a suggestion or presses Enter (preview).
 import * as d3 from 'd3'
 
 const MAX_RESULTS = 8
@@ -9,6 +9,9 @@ export function createSearch(container, speciesList, onPick) {
     <div class="search">
       <input type="search" placeholder="e.g. Apus apus or Apodidae"
         autocomplete="off" spellcheck="false" aria-label="Search species" />
+      <!-- TODO: add the species to the comparison (Compare view) -->
+      <button type="button" class="add-button" aria-label="Add to comparison"
+        title="Add to comparison">+</button>
       <ul class="suggestions" role="listbox" hidden></ul>
     </div>`
 

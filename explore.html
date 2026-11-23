@@ -27,12 +27,25 @@
     </header>
 
     <!-- Workspace: sidebar | views | details, with a status bar at the bottom -->
-    <main class="workspace">
+    <main class="workspace" data-tab="map">
       <aside class="sidebar" aria-label="Query">
-        <section class="side-group">
+        <section class="side-group overview-only">
+          <h2 class="side-label">Trait</h2>
+          <select id="trait-select" aria-label="Trait shown in the views"></select>
+          <p class="hint">Sets the measure in Groups (and later colours the map).</p>
+        </section>
+        <section class="side-group overview-only">
+          <div class="side-head">
+            <h2 class="side-label">Species shown</h2>
+            <button class="link-button" id="clear-filters" hidden>Clear</button>
+          </div>
+          <div id="filters" class="side-group"></div>
+        </section>
+        <!-- Only shown in the Compare view; the sections above are hidden there (see main.css) -->
+        <section class="side-group find-species">
           <h2 class="side-label">Find a species</h2>
           <div id="search"></div>
-          <p class="hint">Type at least 2 letters of a scientific name or family.</p>
+          <p class="hint">Click a suggestion to preview it, press + or Enter to add it.</p>
         </section>
       </aside>
 

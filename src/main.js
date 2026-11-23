@@ -6,36 +6,83 @@ import { createTabs } from './components/tabs.js'
 import { createSearch } from './components/search.js'
 import { createCellPanel } from './panels/cellPanel.js'
 import { createSpeciesPanel } from './panels/speciesPanel.js'
+import { createFilters } from './components/filters.js'
+import { TRAITS, traitLabel } from './data/fields.js'
+import { matchesFilters } from './data/filters.js'
 import * as mapView from './views/mapView.js'
 import * as groupView from './views/groupView.js'
 import * as compareView from './views/compareView.js'
 
 const status = document.querySelector('#status')
 
-// The tabs work even while the data is loading.
-createTabs(document.querySelector('#view-tabs'))
+// The tabs work even while the data is loading. The open view is also written on the workspace
+// (data-tab="map" | "groups" | "compare") so the CSS can show sidebar parts only for some views.
+const workspace = document.querySelector('.workspace')
+createTabs(document.querySelector('#view-tabs'), (name) => (workspace.dataset.tab = name))
 const detailTabs = createTabs(document.querySelector('#detail-tabs'))
 
 loadData()
   .then((data) => {
-    status.textContent = `${data.species.length.toLocaleString('en-GB')} species`
+    const state = createState({
+      trait: 'handWingIndex', // trait chosen in the sidebar
+      filters: {}, // "Species shown" filters, e.g. { migration: 3 } (see data/filters.js)
+      selectedSpecies: null, // id of the species shown in Details › Species
+    })
 
-    const state = createState({ selectedSpecies: null }) // id of the species shown on the right
+    // Selecting a species (from the search or a dot in Groups) also opens the Species tab.
+    function selectSpecies(id) {
+      state.set({ selectedSpecies: id })
+      detailTabs.select('species')
+    }
 
+    // Clicking a group in Groups sets that filter, or removes it if it was already set.
+    function toggleFilter(field, value) {
+      const filters = state.get().filters
+      state.set({ filters: { ...filters, [field]: filters[field] === value ? null : value } })
+    }
+
+    // Status bar: how many species pass the filters.
+    const statusBar = {
+      update(newState) {
+        const total = data.species.length
+        const shown = data.species.filter((s) => matchesFilters(s, newState.filters)).length
+        const n = (x) => x.toLocaleString('en-GB')
+        status.textContent =
+          shown === total ? `All ${n(total)} species` : `${n(shown)} of ${n(total)} species shown`
+      },
+    }
+
+    // Sidebar: trait menu and species search.
+    const traitSelect = document.querySelector('#trait-select')
+    for (const key of Object.keys(TRAITS)) traitSelect.add(new Option(traitLabel(key), key))
+    traitSelect.value = state.get().trait
+    traitSelect.addEventListener('change', () => state.set({ trait: traitSelect.value }))
+
+    const filters = createFilters(
+      document.querySelector('#filters'),
+      document.querySelector('#clear-filters'),
+      data,
+      state,
+    )
+
+    createSearch(document.querySelector('#search'), data.species, (species) =>
+      selectSpecies(species.id),
+    )
+
+    // Views and detail panels. Those with an update() are redrawn when the state changes.
     mapView.create(document.querySelector('#map-view'), data)
-    groupView.create(document.querySelector('#group-view'), data)
     compareView.create(document.querySelector('#compare-view'), data)
     createCellPanel(document.querySelector('#cell-panel'))
-
-    const speciesPanel = createSpeciesPanel(document.querySelector('#species-panel'), data)
-    state.subscribe(speciesPanel.update)
-    speciesPanel.update(state.get())
-
-    // Picking a species in the search selects it and opens the Species tab.
-    createSearch(document.querySelector('#search'), data.species, (species) => {
-      state.set({ selectedSpecies: species.id })
-      detailTabs.select('species')
+    const groups = groupView.create(document.querySelector('#group-view'), data, state, {
+      selectSpecies,
+      toggleFilter,
     })
+    const speciesPanel = createSpeciesPanel(document.querySelector('#species-panel'), data)
+
+    for (const part of [filters, statusBar, groups, speciesPanel]) {
+      state.subscribe(part.update)
+      part.update(state.get())
+    }
   })
   .catch((err) => {
     console.error(err)

@@ -75,3 +75,11 @@ AVONET_Explorer/
         ├── variables.css    # Colours, fonts and sizes
         └── main.css         # Page and component styles
 ```
+
+## External code and libraries
+
+- [d3.js](https://d3js.org) v7: scales, axes, statistics and drawing.
+- [topojson-client](https://github.com/topojson/topojson-client) and
+  [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth): map outlines.
+- Box plots (`src/views/groupView.js`) adapted from the D3 Graph Gallery,
+  [Boxplot with individual points](https://d3-graph-gallery.com/graph/boxplot_show_individual_points.html).

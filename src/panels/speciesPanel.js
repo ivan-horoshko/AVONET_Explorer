@@ -15,9 +15,12 @@ export function createSpeciesPanel(container, data) {
       .filter(Boolean) // skip missing values
       .map((tag) => `<span>${tag}</span>`)
       .join('')
+    // One row per trait; the trait chosen in the sidebar is highlighted.
     const rows = Object.entries(TRAITS)
       .map(
-        ([key, { label, unit }]) => `<tr><td>${label}</td><td>${withUnit(s[key], unit)}</td></tr>`,
+        ([key, { label, unit }]) =>
+          `<tr class="${key === state.trait ? 'current' : ''}">
+            <td>${label}</td><td>${withUnit(s[key], unit)}</td></tr>`,
       )
       .join('')
 
