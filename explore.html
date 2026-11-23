@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <title>Explore - AVONET Explorer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/src/styles/main.css" />
     <script type="module" src="/src/main.js"></script>
   </head>
-  <body>
+  <body class="app">
     <header class="topbar">
       <div class="topbar-in">
         <a class="brand" href="./index.html">AVONET Explorer</a>
@@ -26,11 +26,37 @@
       </div>
     </header>
 
-    <main class="wrap">
-      <div class="pagehead">
-        <h1>Explore</h1>
-        <p id="status" role="status">Loading data…</p>
-      </div>
+    <!-- Workspace: sidebar | views | details, with a status bar at the bottom -->
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Query">
+        <section class="side-group">
+          <h2 class="side-label">Find a species</h2>
+          <div id="search"></div>
+          <p class="hint">Type at least 2 letters of a scientific name or family.</p>
+        </section>
+      </aside>
+
+      <section class="views" aria-label="Views">
+        <div class="tabs" role="tablist" id="view-tabs">
+          <button role="tab" data-tab="map" aria-selected="true">Map</button>
+          <button role="tab" data-tab="groups" aria-selected="false">Groups</button>
+          <button role="tab" data-tab="compare" aria-selected="false">Compare</button>
+        </div>
+        <div class="tab-panel" data-panel="map" id="map-view"></div>
+        <div class="tab-panel" data-panel="groups" id="group-view" hidden></div>
+        <div class="tab-panel" data-panel="compare" id="compare-view" hidden></div>
+      </section>
+
+      <aside class="details" aria-label="Details">
+        <div class="tabs" role="tablist" id="detail-tabs">
+          <button role="tab" data-tab="cell" aria-selected="true">Cell</button>
+          <button role="tab" data-tab="species" aria-selected="false">Species</button>
+        </div>
+        <div class="tab-panel" data-panel="cell" id="cell-panel"></div>
+        <div class="tab-panel" data-panel="species" id="species-panel" hidden></div>
+      </aside>
+
+      <footer class="status-bar"><span id="status" role="status">Loading data…</span></footer>
     </main>
   </body>
 </html>

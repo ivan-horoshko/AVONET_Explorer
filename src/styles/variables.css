@@ -1,6 +1,8 @@
 /* CSS variables (taken from the prototype). Change colours, fonts and sizes here only.
    Fonts are loaded from Google Fonts in each HTML <head>. */
 :root {
+  color-scheme: light; /* light theme only */
+
   --bg: #f7f8f6;
   --surface: #ffffff;
   --ink: #15201c; /* main text */
@@ -22,23 +24,4 @@
 
   --max-width: 1180px;
   --radius: 10px;
-}
-
-/* Dark mode follows the operating system setting. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141816;
-    --surface: #1b201e;
-    --ink: #eef1ee;
-    --ink-2: #bfc8c3;
-    --muted: #8d9893;
-    --rule: #2e3532;
-    --dot: #66716c;
-    --chip: #232a27;
-    --box-fill: #1d2c3d;
-    --a: #3987e5;
-    --b: #d95926;
-    --ab: #199e70;
-    color-scheme: dark;
-  }
 }

@@ -1,27 +1,41 @@
-// Entry point of the explorer (explore.html). The CSS is linked in the HTML <head>.
-// For now it only loads the data and reports what was loaded; the views come next.
+// Entry point of the explorer (explore.html): sets up the tabs, loads the data, then creates
+// every part of the page and connects them through the shared state.
 import { loadData } from './data/load.js'
+import { createState } from './state.js'
+import { createTabs } from './components/tabs.js'
+import { createSearch } from './components/search.js'
+import { createCellPanel } from './panels/cellPanel.js'
+import { createSpeciesPanel } from './panels/speciesPanel.js'
+import * as mapView from './views/mapView.js'
+import * as groupView from './views/groupView.js'
+import * as compareView from './views/compareView.js'
 
 const status = document.querySelector('#status')
-const started = performance.now()
+
+// The tabs work even while the data is loading.
+createTabs(document.querySelector('#view-tabs'))
+const detailTabs = createTabs(document.querySelector('#detail-tabs'))
 
 loadData()
   .then((data) => {
-    const ms = Math.round(performance.now() - started)
-    const n = (x) => x.toLocaleString('en-GB')
-    status.textContent =
-      `Loaded ${n(data.species.length)} species and ${n(data.cells.length)} cells ` +
-      `in ${n(ms)} ms.`
+    status.textContent = `${data.species.length.toLocaleString('en-GB')} species`
 
-    // Quick check in the browser console that both directions agree.
-    const apus = data.species.find((s) => s.name === 'Apus apus')
-    const firstCell = data.cells[apus.cells[0]]
-    console.log(
-      `Apus apus: ${apus.cells.length} cells; its first cell (${firstCell.countries.join(', ')}) ` +
-        `has ${firstCell.species.length} species, including Apus apus: ` +
-        `${firstCell.species.includes(apus.id)}`,
-    )
-    console.log(data)
+    const state = createState({ selectedSpecies: null }) // id of the species shown on the right
+
+    mapView.create(document.querySelector('#map-view'), data)
+    groupView.create(document.querySelector('#group-view'), data)
+    compareView.create(document.querySelector('#compare-view'), data)
+    createCellPanel(document.querySelector('#cell-panel'))
+
+    const speciesPanel = createSpeciesPanel(document.querySelector('#species-panel'), data)
+    state.subscribe(speciesPanel.update)
+    speciesPanel.update(state.get())
+
+    // Picking a species in the search selects it and opens the Species tab.
+    createSearch(document.querySelector('#search'), data.species, (species) => {
+      state.set({ selectedSpecies: species.id })
+      detailTabs.select('species')
+    })
   })
   .catch((err) => {
     console.error(err)

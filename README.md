@@ -53,17 +53,22 @@ AVONET_Explorer/
 ├── public/
 │   └── data/                # Converted data loaded by the browser
 └── src/
-    ├── main.js              # Entry point of the explorer
-    ├── state.js             # State shared between views
+    ├── main.js              # Entry point of the explorer: creates the parts and connects them
+    ├── state.js             # State shared between the parts (e.g. the selected species)
     ├── data/
     │   ├── load.js          # Loads the files in public/data/
-    │   └── aggregate.js     # Mean trait value per map cell
-    ├── views/
-    │   ├── mapView.js       # World map (trait across the world)
-    │   ├── groupView.js     # Box plots (trait across groups)
-    │   └── compareView.js   # Species comparison
+    │   └── fields.js        # Labels and units of the species fields
     ├── components/
+    │   ├── tabs.js          # Tab switching (views and details)
+    │   ├── search.js        # Species search with suggestions
     │   └── tooltip.js       # Tooltip shared by the views
+    ├── panels/
+    │   ├── cellPanel.js     # Details › Cell
+    │   └── speciesPanel.js  # Details › Species (card of the selected species)
+    ├── views/
+    │   ├── mapView.js       # Map tab (trait across the world)
+    │   ├── groupView.js     # Groups tab (trait across groups)
+    │   └── compareView.js   # Compare tab (species comparison)
     ├── utils/
     │   └── format.js        # Number and unit formatting
     └── styles/

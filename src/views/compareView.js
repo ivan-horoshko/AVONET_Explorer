@@ -1,19 +1,5 @@
-// View 3: comparison of up to 3 species (star plot, trait table, ranges).
+// View: comparison of up to 3 species (T3). Empty for now.
 
-/**
- * @param {HTMLElement} container
- * @param {Object} data
- * @param {ReturnType<typeof import('../state.js').createState>} state
- */
-export function create(container, data, state) {
-  void data
-  void state
-  container.innerHTML = '<p class="placeholder">TODO</p>'
-
-  return {
-    /** @param {import('../state.js').AppState} s */
-    update(s) {
-      void s
-    },
-  }
+export function create(container) {
+  container.innerHTML = '<p class="placeholder">Compare</p>'
 }

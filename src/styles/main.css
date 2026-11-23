@@ -1,4 +1,4 @@
-/* Site-wide styles, based on the prototype. View-specific styles are added with each view. */
+/* Site-wide styles. Colours, fonts and sizes come from variables.css. */
 
 /* ---------- Base ---------- */
 *,
@@ -9,10 +9,6 @@
 
 [hidden] {
   display: none !important;
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 body {
@@ -34,17 +30,6 @@ h1 {
   font-size: clamp(28px, 4vw, 40px);
   line-height: 1.1;
   margin: 0;
-  text-wrap: balance;
-}
-
-h2 {
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: clamp(20px, 2.6vw, 26px);
-  line-height: 1.2;
-  margin: 0;
-  text-wrap: balance;
-  max-width: 40ch;
 }
 
 :focus-visible {
@@ -52,18 +37,8 @@ h2 {
   outline-offset: 2px;
 }
 
-/* Page container */
-.wrap {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 32px 16px 64px;
-}
-
 /* ---------- Top bar ---------- */
 .topbar {
-  position: sticky;
-  top: 0;
-  z-index: 9;
   background: var(--surface);
   border-bottom: 1px solid var(--rule);
 }
@@ -74,25 +49,15 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
   padding: 10px 16px;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   font-family: var(--display);
   font-weight: 650;
   font-size: 18px;
   color: var(--ink);
   text-decoration: none;
-  white-space: nowrap;
-}
-
-.brand svg {
-  width: 22px;
-  height: 22px;
 }
 
 .nav {
@@ -108,18 +73,35 @@ h2 {
   border-radius: 6px;
 }
 
-.nav a:hover {
+.nav a:hover,
+.nav a[aria-current='page'] {
   background: var(--chip);
   color: var(--ink);
 }
 
 .nav a[aria-current='page'] {
-  color: var(--ink);
-  background: var(--chip);
   font-weight: 700;
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Home and About ---------- */
+.wrap {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+.hero {
+  display: grid;
+  gap: 16px;
+  padding-block: 24px 36px;
+  max-width: 780px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
 .btn {
   display: inline-block;
   font: inherit;
@@ -130,9 +112,7 @@ h2 {
   border: 0;
   border-radius: 8px;
   padding: 10px 16px;
-  cursor: pointer;
   text-decoration: none;
-  white-space: nowrap;
 }
 
 .btn.secondary {
@@ -142,344 +122,240 @@ h2 {
   font-weight: 400;
 }
 
-.ghost {
-  font: inherit;
-  font-size: 12px;
-  background: transparent;
-  color: var(--ink-2);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  padding: 4px 8px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.ghost:hover {
-  border-color: var(--ink-2);
-}
-
-/* ---------- Home and About pages ---------- */
-.hero {
-  display: grid;
-  gap: 16px;
-  padding-block: 24px 36px;
-  max-width: 780px;
-}
-
-.hero .actions {
+/* ---------- Explore: workspace layout ---------- */
+/* The explorer fills the window: top bar, then the workspace below it. */
+body.app {
+  height: 100vh;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.lead {
-  font-size: 17px;
-  color: var(--ink-2);
-  max-width: 62ch;
-  margin: 0;
-}
-
-/* Row of key numbers under the hero */
-.strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--rule);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
+  flex-direction: column;
   overflow: hidden;
-  margin-bottom: 40px;
-}
-
-.strip div {
-  background: var(--surface);
-  padding: 14px 16px;
-  display: grid;
-  gap: 2px;
-}
-
-.strip b {
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 26px;
-  font-variant-numeric: tabular-nums;
-}
-
-.strip span {
   font-size: 13px;
-  color: var(--ink-2);
 }
 
-/* Text block: title on the left, content on the right */
-.block {
-  border-top: 1px solid var(--rule);
-  padding-block: 28px;
+body.app .topbar-in {
+  max-width: none;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: 240px minmax(0, 1fr) 360px; /* sidebar | views | details */
+  grid-template-rows: minmax(0, 1fr) 32px; /* content | status bar */
 }
 
-.block h2 {
-  font-size: 20px;
-}
-
-.block p {
-  margin: 0 0 10px;
-  max-width: 68ch;
-  color: var(--ink-2);
-}
-
-.block p:last-child {
-  margin-bottom: 0;
-}
-
-.traits {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-}
-
-.traits div {
+.sidebar {
   background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-right: 1px solid var(--rule);
+  overflow: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.views,
+.details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.details {
+  background: var(--surface);
+  border-left: 1px solid var(--rule);
+}
+
+.tab-panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   padding: 12px 14px;
-  font-size: 14px;
 }
 
-.traits h3 {
-  margin: 0 0 4px;
+.status-bar {
+  grid-column: 1 / -1; /* spans all three columns */
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+/* ---------- Sidebar ---------- */
+.side-group {
+  display: grid;
+  gap: 7px;
+}
+
+.side-label {
+  margin: 0;
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-.traits ul {
+.hint,
+.note {
   margin: 0;
-  padding-left: 16px;
-  color: var(--ink-2);
-}
-
-/* List of questions with a link to each view */
-.qs {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.qs li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  padding: 12px 14px;
-}
-
-.qs li div {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.qs li span {
-  font-size: 13px;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
-.cite {
-  font-size: 14px;
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+.tabs button {
+  font: inherit;
+  background: transparent;
+  color: var(--ink-2);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px; /* the selected underline covers the bar's border */
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--a);
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ---------- Species search ---------- */
+.search {
+  position: relative; /* the suggestion list is positioned below the input */
+}
+
+.search input {
+  width: 100%;
+  font: inherit;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 8px;
-  padding: 12px 14px;
-  max-width: 72ch;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
 }
 
-/* ---------- Explore page ---------- */
-.pagehead {
+.suggestions li {
   display: grid;
-  gap: 8px;
-  max-width: 72ch;
-  margin-bottom: 24px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  cursor: pointer;
 }
 
-.pagehead p {
+.suggestions li small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.suggestions li[aria-selected='true'],
+.suggestions li:hover {
+  background: var(--chip);
+}
+
+.suggestions li.none {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* ---------- Species card (Details › Species) ---------- */
+.kicker {
   margin: 0;
-  color: var(--ink-2);
-}
-
-/* Jump links to each view */
-.subnav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: -8px 0 20px;
-}
-
-.subnav a {
-  font-size: 13px;
-  background: var(--surface);
-  color: var(--ink-2);
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  padding: 5px 12px;
-  text-decoration: none;
-}
-
-.subnav a:hover {
-  color: var(--ink);
-  border-color: var(--ink-2);
-}
-
-/* One section per view */
-.view {
-  display: grid;
-  gap: 12px;
-  padding-block: 8px 32px;
-  scroll-margin-top: 72px; /* keeps the title visible below the sticky top bar */
-}
-
-.view + .view {
-  border-top: 1px solid var(--rule);
-  padding-top: 28px;
-}
-
-.view-head {
-  display: grid;
-  gap: 4px;
-}
-
-.kick {
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
-  margin: 0;
 }
 
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  padding: 16px;
-  display: grid;
-  gap: 12px;
-  min-width: 0;
+.species-name {
+  margin: 2px 0 8px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.2;
 }
 
-.placeholder {
-  color: var(--muted);
-  margin: 0;
-}
-
-.status {
-  text-align: center;
-  color: var(--muted);
-}
-
-/* ---------- Controls shared by the views ---------- */
-.controls {
+.tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
 }
 
-label.sel {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 13px;
-  color: var(--ink-2);
-}
-
-select {
-  font: inherit;
-  font-size: 13px;
-  background: var(--surface);
-  color: var(--ink);
+.tags span {
   border: 1px solid var(--rule);
-  border-radius: 8px;
-  padding: 5px 8px;
-  max-width: 100%;
-}
-
-/* Segmented buttons (e.g. zoom + / − / reset) */
-.seg {
-  display: inline-flex;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.seg button {
-  font: inherit;
-  font-size: 13px;
-  background: transparent;
+  border-radius: 4px;
+  padding: 1px 6px;
   color: var(--ink-2);
-  border: 0;
-  padding: 6px 12px;
-  cursor: pointer;
 }
 
-.seg button + button {
-  border-left: 1px solid var(--rule);
-}
-
-.seg button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--surface);
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  font-size: 12px;
+.range {
+  margin: 0 0 10px;
   color: var(--ink-2);
-  align-items: center;
 }
 
-.note {
-  font-size: 12px;
-  color: var(--muted);
-  margin: 0;
-}
-
-/* ---------- Charts ---------- */
-canvas {
-  display: block;
+.trait-table {
   width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 
-svg {
-  display: block;
+.trait-table th,
+.trait-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--rule);
 }
 
-svg text {
-  fill: var(--ink-2);
-  font-family: var(--body);
-  font-size: 12px;
+.trait-table td:last-child,
+.trait-table th:last-child {
+  text-align: right;
 }
 
-svg .tick text {
-  font-family: var(--mono);
-  font-size: 11px;
-  fill: var(--muted);
-}
-
-svg .tick line,
-svg .domain {
-  stroke: var(--rule);
+.trait-table th {
+  color: var(--ink-2);
 }
 
 /* ---------- Tooltip ---------- */
@@ -496,16 +372,4 @@ svg .domain {
   border-radius: 6px;
   font-size: 12px;
   line-height: 1.4;
-}
-
-/* ---------- Small screens (not a target, but keep it readable) ---------- */
-@media (max-width: 760px) {
-  .block {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
