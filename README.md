@@ -60,7 +60,10 @@ AVONET_Explorer/
     │   └── fields.js        # Labels and units of the species fields
     ├── components/
     │   ├── tabs.js          # Tab switching (views and details)
-    │   ├── search.js        # Species search with suggestions
+    │   ├── search.js        # Species search with suggestions and "+" (add to comparison)
+    │   ├── filters.js       # Sidebar › Species shown (Migration, Lifestyle, Diet)
+    │   ├── comparisonList.js # Sidebar › Comparison (species compared, remove)
+    │   ├── rangeMap.js      # Compare › range map (zoom, pan, hover a cell)
     │   └── tooltip.js       # Tooltip shared by the views
     ├── panels/
     │   ├── cellPanel.js     # Details › Cell

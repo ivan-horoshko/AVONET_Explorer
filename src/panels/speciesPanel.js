@@ -1,8 +1,9 @@
 // Details › Species: card of the selected species (state.selectedSpecies).
 import { TRAITS, MIGRATION } from '../data/fields.js'
 import { withUnit } from '../utils/format.js'
+import { MAX_COMPARED } from '../state.js'
 
-export function createSpeciesPanel(container, data) {
+export function createSpeciesPanel(container, data, { onAdd }) {
   function update(state) {
     if (state.selectedSpecies === null) {
       container.innerHTML =
@@ -24,10 +25,21 @@ export function createSpeciesPanel(container, data) {
       )
       .join('')
 
+    // Button to add the species to the comparison (disabled if already in it, or if full).
+    const inComparison = state.compared.some((c) => c.id === s.id)
+    const full = state.compared.length >= MAX_COMPARED
+    const buttonText = inComparison
+      ? 'In the comparison'
+      : full
+        ? `Comparison full (${MAX_COMPARED})`
+        : '+ Add to comparison'
+
     container.innerHTML = `
       <p class="kicker">${s.family} · ${s.order}</p>
       <h3 class="species-name">${s.name}</h3>
       <div class="tags">${tags}</div>
+      <button type="button" class="btn small" id="add-to-comparison"
+        ${inComparison || full ? 'disabled' : ''}>${buttonText}</button>
       <p class="range">${
         s.cells.length
           ? `Range: ${s.cells.length.toLocaleString('en-GB')} grid cells`
@@ -38,6 +50,8 @@ export function createSpeciesPanel(container, data) {
         <tbody>${rows}</tbody>
       </table>
       ${s.inferred ? '<p class="note">Traits estimated from a related species.</p>' : ''}`
+
+    container.querySelector('#add-to-comparison').addEventListener('click', () => onAdd(s.id))
   }
 
   return { update }

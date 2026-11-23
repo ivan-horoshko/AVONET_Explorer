@@ -43,10 +43,25 @@
           <div id="filters" class="side-group"></div>
         </section>
         <!-- Only shown in the Compare view; the sections above are hidden there (see main.css) -->
-        <section class="side-group find-species">
+        <section class="side-group compare-only">
           <h2 class="side-label">Find a species</h2>
           <div id="search"></div>
           <p class="hint">Click a suggestion to preview it, press + or Enter to add it.</p>
+        </section>
+        <section class="side-group compare-only">
+          <div class="side-head">
+            <h2 class="side-label">Comparison</h2>
+            <span class="count" id="compared-count"></span>
+          </div>
+          <div id="comparison-list"></div>
+        </section>
+        <section class="side-group compare-only">
+          <h2 class="side-label">Layout</h2>
+          <div class="segmented" id="compare-layout" role="group" aria-label="Comparison layout">
+            <button type="button" data-layout="expanded" aria-pressed="true">Expanded</button>
+            <button type="button" data-layout="grid" aria-pressed="false">Grid</button>
+          </div>
+          <p class="hint" id="layout-hint">One row each: map, star plot, table.</p>
         </section>
       </aside>
 
@@ -54,7 +69,9 @@
         <div class="tabs" role="tablist" id="view-tabs">
           <button role="tab" data-tab="map" aria-selected="true">Map</button>
           <button role="tab" data-tab="groups" aria-selected="false">Groups</button>
-          <button role="tab" data-tab="compare" aria-selected="false">Compare</button>
+          <button role="tab" data-tab="compare" aria-selected="false">
+            Compare <span class="badge" id="compare-badge">0</span>
+          </button>
         </div>
         <div class="tab-panel" data-panel="map" id="map-view"></div>
         <div class="tab-panel" data-panel="groups" id="group-view" hidden></div>

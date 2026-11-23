@@ -249,7 +249,7 @@ body.app .topbar-in {
 /* ---------- Species search ---------- */
 /* Sidebar parts depend on the open view: Trait and Species shown for Map and Groups,
    Find a species for Compare. */
-.workspace:not([data-tab='compare']) .find-species,
+.workspace:not([data-tab='compare']) .compare-only,
 .workspace[data-tab='compare'] .overview-only {
   display: none;
 }
@@ -601,4 +601,388 @@ body.app .topbar-in {
 
 .boxplot .row.dimmed {
   opacity: 0.4;
+}
+
+/* ---------- Comparison (sidebar, Species card, Compare tab badge) ---------- */
+.btn.small {
+  font-size: 12.5px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  background: var(--chip);
+  color: var(--ink-2);
+  cursor: default;
+}
+
+.side-head .count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.compared-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compared-item button {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.compared-item .name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-style: italic;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compared-item .name:hover {
+  text-decoration: underline;
+}
+
+.compared-item .remove {
+  font-size: 15px;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+/* The .badge itself is styled in explore.css. */
+#compare-badge {
+  margin-left: 4px;
+}
+
+/* ---------- Sidebar › Layout (Expanded / Grid) ---------- */
+.segmented {
+  display: flex;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.segmented button {
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 0;
+  padding: 5px 6px;
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--rule);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* ---------- Compare view ---------- */
+.compare-host {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 12px 16px 16px;
+}
+
+.subhead {
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Expanded: map, star plot and table one per row. Grid: star plot | map, then the table. */
+.compare-views {
+  display: grid;
+  gap: 18px;
+  grid-template-areas: 'map' 'star' 'table';
+}
+
+.compare-views[data-layout='grid'] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'star map' 'table table';
+  align-items: start;
+}
+
+.compare-ranges {
+  grid-area: map;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.compare-star {
+  grid-area: star;
+}
+
+.compare-table {
+  grid-area: table;
+  overflow-x: auto;
+}
+
+.compare-views > .note {
+  grid-column: 1 / -1;
+}
+
+/* Star plot */
+.star {
+  display: block;
+  width: 100%;
+}
+
+.compare-views[data-layout='expanded'] .star {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.star .ring,
+.star .spoke {
+  fill: none;
+  stroke: var(--rule);
+}
+
+.star .ring-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+.star .spoke-label {
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+
+.star .shape {
+  fill-opacity: 0.12;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.star .point {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+/* Values table */
+.compare-values {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-values th,
+.compare-values td {
+  text-align: right;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.compare-values th:first-child,
+.compare-values td:first-child {
+  text-align: left;
+}
+
+.compare-values th {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.compare-values .swatch {
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.compare-values td.percentile {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.compare-values td.fact {
+  white-space: normal;
+}
+
+.compare-values tr.facts-start td {
+  border-top: 2px solid var(--rule);
+  padding-top: 8px;
+}
+
+/* Range map: header, canvas, "hold Ctrl" overlay and legend */
+.map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.map-head .subhead {
+  margin: 0;
+}
+
+.map-head .hint {
+  flex: 1;
+  text-align: right;
+}
+
+.compare-views[data-layout='grid'] .map-head .hint {
+  flex-basis: 100%;
+  text-align: left;
+}
+
+.zoom-buttons {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.zoom-buttons button {
+  font: inherit;
+  font-size: 12.5px;
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 0;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.zoom-buttons button + button {
+  border-left: 1px solid var(--rule);
+}
+
+.zoom-buttons button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.range-wrap {
+  position: relative; /* the zoom hint is placed over the canvas */
+}
+
+.range-wrap canvas {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.range-wrap canvas:active {
+  cursor: grabbing;
+}
+
+.zoom-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(21 32 28 / 0.45);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.zoom-hint.show {
+  opacity: 1;
+}
+
+.zoom-hint kbd {
+  font-family: var(--mono);
+  background: rgb(255 255 255 / 0.2);
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 4px;
+  padding: 0 5px;
+  margin: 0 4px;
+}
+
+.range-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 4px 24px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.legend-column {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+}
+
+.legend-title {
+  margin-bottom: 2px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 5px;
+  padding: 3px 6px;
+  margin: 0 -6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.legend-row:hover,
+.legend-row:focus-visible {
+  background: var(--chip);
+  outline: none;
+}
+
+.legend-row.on {
+  background: var(--box-fill);
+  box-shadow: inset 0 0 0 1px var(--a);
+}
+
+.legend-row.none {
+  cursor: default;
+  color: var(--muted);
+}
+
+.legend-row.none:hover {
+  background: none;
+}
+
+.legend-row.none .swatch {
+  opacity: 0.35;
+}
+
+.legend-row b {
+  color: var(--ink);
+}
+
+.legend-row .swatch {
+  flex: none;
 }
