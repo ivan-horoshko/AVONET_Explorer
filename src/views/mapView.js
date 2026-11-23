@@ -1,9 +1,24 @@
 // View 1: world map of the grid cells, each coloured by the mean of the chosen trait over
 // the filtered species present in it. Canvas + d3.zoom (scroll to zoom, drag to move).
 import { geoNaturalEarth1, geoPath, select, zoom, zoomIdentity } from 'd3'
-import { hideTooltip, showTooltip } from '../components/tooltip.js'
+import { hideTooltip, moveTooltip, showTooltip } from '../components/tooltip.js'
 import { getDerived } from '../data/aggregate.js'
 import { fmt, traitByKey } from '../utils/format.js'
+
+// The base layer is rendered this much larger than the visible map on every side (as a fraction
+// of its width/height), so panning shows already rendered map instead of blank edges.
+const OVERSCAN = 0.3
+// Browsers limit the size of a canvas (Safari: about 16.7 million pixels; past it nothing is
+// drawn), so the margin shrinks on big or high-DPI screens to keep the base layer below this.
+const MAX_BASE_PIXELS = 16e6
+// A pan makes the base layer render again once this fraction of the extra margin is used up.
+const REFRESH_AT = 0.7
+
+// Milliseconds without zoom or pan events after which the map is rendered sharp again.
+const SETTLE_MS = 120
+
+// Land without data (no species there, or none left after the filters).
+const NO_DATA = '#d3d8d5'
 
 // Sequential blue ramp, light to dark (7 classes, as in the reference design).
 const RAMP = ['#cddbff', '#a3b8f7', '#7d97ee', '#5872e0', '#4152cc', '#2e3492', '#1d1f66']
@@ -47,7 +62,7 @@ export function create(container, data, state) {
         <div class="popover" id="help-pop" role="note" hidden>
           Each square is a 1° cell of the world. Its colour is the average of the chosen trait over the
           species living there (after the filters on the left). Click a cell to see its species and
-          trait distribution; click a histogram bar to highlight cells in that range.
+          trait distribution; click a histogram bar to zoom into its range.
         </div>
       </span>
     </div>
@@ -64,13 +79,16 @@ export function create(container, data, state) {
   const path = geoPath(projection)
   let width = 0
   let height = 0
-  let cellPaths = []
-  let cellX = new Float32Array(0) // projected position of each cell, for culling
-  let cellY = new Float32Array(0)
+  // Projected corners of every cell (8 numbers each: x, y of the 4 corners). No Path2D per cell:
+  // the cells are drawn through one combined path per colour (see classPaths) and the few that
+  // are outlined get their path on demand (see cellPath).
+  let corners = new Float32Array(0)
+  let geometryVersion = 0
   let landPath = null
   let bordersPath = null
   let transform = zoomIdentity
   let hovered = -1
+  let moving = false // a drag or a zoom gesture is in progress: no hover or tooltip
   let shownKey = ''
 
   // Cells grouped by their longitude column, for fast hit-testing.
@@ -83,33 +101,62 @@ export function create(container, data, state) {
 
   function buildGeometry() {
     projection.fitSize([width, height], { type: 'Sphere' })
-    cellX = new Float32Array(data.cells.length)
-    cellY = new Float32Array(data.cells.length)
-    cellPaths = data.cells.map((c) => {
-      const p = new Path2D()
+    corners = new Float32Array(data.cells.length * 8)
+    for (const c of data.cells) {
       const e = c.west + 1
-      const corners = [
+      const pts = [
         [c.west, c.south],
         [c.west, c.north],
         [e, c.north],
         [e, c.south],
-      ].map((pt) => projection(pt))
-      cellX[c.id] = corners[0][0]
-      cellY[c.id] = corners[0][1]
-      p.moveTo(...corners[0])
-      for (const pt of corners.slice(1)) p.lineTo(...pt)
-      p.closePath()
-      return p
-    })
+      ]
+      for (let i = 0; i < 4; i++) {
+        const [x, y] = projection(pts[i])
+        corners[c.id * 8 + i * 2] = x
+        corners[c.id * 8 + i * 2 + 1] = y
+      }
+    }
+    geometryVersion++
     spherePath = new Path2D(path({ type: 'Sphere' }))
     landPath = new Path2D(path(data.world.land))
     bordersPath = new Path2D(path(data.world.borders))
   }
 
-  function colorFor(value, d) {
+  /** Colour class (index in RAMP) of a cell mean. */
+  function classOf(value, d) {
     let i = 0
     while (i < d.thresholds.length && value >= d.thresholds[i]) i++
-    return RAMP[i]
+    return i
+  }
+
+  /** The outline of one cell, built when needed (hover and selection). */
+  function cellPath(c) {
+    const p = new Path2D()
+    p.moveTo(corners[c * 8], corners[c * 8 + 1])
+    for (let i = 1; i < 4; i++) p.lineTo(corners[c * 8 + i * 2], corners[c * 8 + i * 2 + 1])
+    p.closePath()
+    return p
+  }
+
+  // One path per colour with all the cells of that colour, so a render is 7 fills and 7 strokes
+  // instead of two canvas calls per cell. Rebuilt only when the data or the geometry change.
+  let classCache = { derived: null, version: -1, paths: /** @type {Path2D[]} */ ([]) }
+  function classPaths(d) {
+    if (classCache.derived === d && classCache.version === geometryVersion) return classCache.paths
+    const paths = RAMP.map(() => new Path2D())
+    for (let c = 0; c < d.mean.length; c++) {
+      const v = d.mean[c]
+      if (Number.isNaN(v)) continue
+      const p = paths[classOf(v, d)]
+      const o = c * 8
+      p.moveTo(corners[o], corners[o + 1])
+      p.lineTo(corners[o + 2], corners[o + 3])
+      p.lineTo(corners[o + 4], corners[o + 5])
+      p.lineTo(corners[o + 6], corners[o + 7])
+      p.closePath()
+    }
+    classCache = { derived: d, version: geometryVersion, paths }
+    return paths
   }
 
   // The map is drawn in two layers. The base layer (sphere, cells, borders) is expensive, so it
@@ -118,13 +165,16 @@ export function create(container, data, state) {
   const base = document.createElement('canvas')
   const baseCtx = base.getContext('2d')
   let baseDirty = true
+  let baseTransform = zoomIdentity // the zoom the base layer was rendered at
+  let marginX = 0 // extra pixels of the base layer around the visible map
+  let marginY = 0
   let frame = 0
+  let settleTimer = 0
   let spherePath = null
   let ruleColor = '#ccc'
 
-  /** Redraw the base layer on the next animation frame (coalesces zoom/state events). */
-  function invalidate() {
-    baseDirty = true
+  /** Draw on the next animation frame (coalesces bursts of events). */
+  function schedule() {
     if (!frame)
       frame = requestAnimationFrame(() => {
         frame = 0
@@ -132,16 +182,22 @@ export function create(container, data, state) {
       })
   }
 
+  /** The data or the size changed: the base layer must be rendered again. */
+  function invalidate() {
+    baseDirty = true
+    schedule()
+  }
+
   function renderBase() {
     const dpr = window.devicePixelRatio || 1
-    ruleColor = getComputedStyle(container).getPropertyValue('--rule').trim() || '#ccc'
     const s = state.get()
     const d = getDerived(data, s)
-    const range = s.histRange
     const k = transform.k
 
-    baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    baseCtx.clearRect(0, 0, width, height)
+    baseCtx.setTransform(1, 0, 0, 1, 0, 0)
+    baseCtx.clearRect(0, 0, base.width, base.height)
+    // The visible map starts (marginX, marginY) inside the base layer.
+    baseCtx.setTransform(dpr, 0, 0, dpr, dpr * marginX, dpr * marginY)
     baseCtx.save()
     baseCtx.translate(transform.x, transform.y)
     baseCtx.scale(k, k)
@@ -150,29 +206,19 @@ export function create(container, data, state) {
     baseCtx.strokeStyle = ruleColor
     baseCtx.stroke(spherePath)
 
-    // Only cells inside the visible part of the map (in unzoomed coordinates) are drawn.
-    const margin = width / 100
-    const x0 = -transform.x / k - margin
-    const x1 = (width - transform.x) / k + margin
-    const y0 = -transform.y / k - margin
-    const y1 = (height - transform.y) / k + margin
+    // Land is filled grey first: whatever the cells do not cover has no data.
+    baseCtx.fillStyle = NO_DATA
+    baseCtx.fill(landPath)
 
+    // Cells, one colour at a time. They are drawn without gaps; a hairline of the same colour
+    // hides the anti-aliasing seams.
     baseCtx.lineWidth = 0.3 / k
-    for (let c = 0; c < cellPaths.length; c++) {
-      const v = d.mean[c]
-      if (Number.isNaN(v)) continue
-      const x = cellX[c]
-      const y = cellY[c]
-      if (x < x0 || x > x1 || y < y0 || y > y1) continue
-      const inRange = !range || (v >= range[0] && v <= range[1])
-      baseCtx.globalAlpha = inRange ? 1 : 0.12
-      baseCtx.fillStyle = colorFor(v, d)
-      baseCtx.fill(cellPaths[c])
-      // Cells are drawn without gaps; a hairline of the same colour hides anti-aliasing seams.
-      baseCtx.strokeStyle = baseCtx.fillStyle
-      baseCtx.stroke(cellPaths[c])
-    }
-    baseCtx.globalAlpha = 1
+    classPaths(d).forEach((p, i) => {
+      baseCtx.fillStyle = RAMP[i]
+      baseCtx.strokeStyle = RAMP[i]
+      baseCtx.fill(p)
+      baseCtx.stroke(p)
+    })
 
     baseCtx.lineWidth = 0.5 / k
     baseCtx.strokeStyle = 'rgba(255,255,255,0.55)'
@@ -182,16 +228,52 @@ export function create(container, data, state) {
     baseCtx.stroke(landPath)
     baseCtx.restore()
     baseDirty = false
+    baseTransform = transform
+  }
+
+  /**
+   * Does the rendered base layer still cover the visible map? `use` is the fraction of the
+   * extra margin that may be used (1 = until the very edge, less = refresh early).
+   */
+  function baseCovers(use) {
+    const r = transform.k / baseTransform.k
+    // The visible map, in the coordinates of the base layer's render.
+    const left = (r * baseTransform.x - transform.x) / r
+    const top = (r * baseTransform.y - transform.y) / r
+    return (
+      left >= -marginX * use &&
+      top >= -marginY * use &&
+      left + width / r <= width + marginX * use &&
+      top + height / r <= height + marginY * use
+    )
   }
 
   function draw() {
     if (!width) return
+    // Panning: render again before the margin runs out, so no blank edge is ever seen. (While
+    // zooming the settle timer does it, otherwise every frame would render.)
+    const panning = Math.abs(transform.k - baseTransform.k) < 1e-6
+    const hasMargin = marginX >= width * 0.1 // with no room to pan the settle timer does it
+    if (!baseDirty && panning && hasMargin && !baseCovers(REFRESH_AT)) baseDirty = true
     if (baseDirty) renderBase()
     const dpr = window.devicePixelRatio || 1
     const s = state.get()
 
+    // While zooming the base layer is not rendered again for each frame (that is ~19k cells plus
+    // the outlines): the picture of the last render is moved and scaled to the current zoom. It
+    // is only approximate (blurry when zoomed in), so a sharp render follows once the gesture
+    // has paused (see the zoom handler).
+    const r = transform.k / baseTransform.k
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
+    ctx.setTransform(
+      r,
+      0,
+      0,
+      r,
+      dpr * (transform.x - r * (baseTransform.x + marginX)),
+      dpr * (transform.y - r * (baseTransform.y + marginY)),
+    )
     ctx.drawImage(base, 0, 0)
 
     // Hover and selection outlines.
@@ -203,7 +285,7 @@ export function create(container, data, state) {
       if (c == null || c < 0) return
       ctx.lineWidth = w / transform.k
       ctx.strokeStyle = color
-      ctx.stroke(cellPaths[c])
+      ctx.stroke(cellPath(c))
     }
     outline(hovered, '#ff9d00', 1.5)
     outline(s.selectedCell, '#e8261c', 2)
@@ -214,19 +296,31 @@ export function create(container, data, state) {
     const d = getDerived(data, s)
     const labels = [d.extent[0], ...d.thresholds, d.extent[1]]
     legendEl.innerHTML = `
-      <p class="legend-title">Cell average, ${traitByKey(s.trait).label.toLowerCase()}${
-        s.histRange ? ` · highlighting ${fmt(s.histRange[0])} – ${fmt(s.histRange[1])}` : ''
-      }</p>
+      <p class="legend-title">Cell average, ${traitByKey(s.trait).label.toLowerCase()}</p>
       <div class="swatches">${RAMP.map((c) => `<i style="background:${c}"></i>`).join('')}</div>
-      <div class="ticks">${labels.map((l) => `<span>${fmt(l)}</span>`).join('')}</div>`
+      <div class="ticks">${labels.map((l) => `<span>${fmt(l)}</span>`).join('')}</div>
+      <p class="no-data"><i style="background:${NO_DATA}"></i>No data</p>`
   }
 
   // --- Zoom and pan. ---
   const zoomBehavior = zoom()
     .scaleExtent([1, 60])
+    .on('start', () => {
+      moving = true
+      hovered = -1
+      hideTooltip()
+      schedule() // removes the hover outline
+    })
+    .on('end', () => (moving = false))
     .on('zoom', (event) => {
       transform = event.transform
-      invalidate()
+      schedule() // cheap: moves the last render
+      clearTimeout(settleTimer)
+      // Sharp render when the gesture pauses, but only if the picture is out of date: after a
+      // pan the base layer is still exact, so there is nothing to do.
+      settleTimer = setTimeout(() => {
+        if (Math.abs(transform.k - baseTransform.k) > 1e-6 || !baseCovers(0.5)) invalidate()
+      }, SETTLE_MS)
     })
   const sel = select(canvas)
   sel.call(zoomBehavior).on('dblclick.zoom', null)
@@ -259,12 +353,12 @@ export function create(container, data, state) {
 
   const jump = container.querySelector('#jump')
   jump.addEventListener('change', () => {
-    const box = REGIONS[jump.value]
+    const region = REGIONS[jump.value]
     if (jump.value === '') return
-    if (!box) {
+    if (!region) {
       sel.transition().duration(500).call(zoomBehavior.transform, zoomIdentity)
     } else {
-      const [w, s, e, n] = box
+      const [w, s, e, n] = region
       const pts = [
         [w, s],
         [w, n],
@@ -292,12 +386,13 @@ export function create(container, data, state) {
     helpPop.hidden = !helpPop.hidden
     helpBtn.setAttribute('aria-expanded', String(!helpPop.hidden))
   })
-  document.addEventListener('keydown', (e) => {
+  const onKeydown = (e) => {
     if (e.key === 'Escape') {
       helpPop.hidden = true
       helpBtn.setAttribute('aria-expanded', 'false')
     }
-  })
+  }
+  document.addEventListener('keydown', onKeydown)
 
   // --- Hit-testing: mouse -> cell. ---
   function cellAt(event) {
@@ -327,16 +422,17 @@ export function create(container, data, state) {
   }
 
   canvas.addEventListener('mousemove', (event) => {
+    if (moving) return
     const id = cellAt(event)
     const d = getDerived(data, state.get())
     const next = id >= 0 && !Number.isNaN(d.mean[id]) ? id : -1
     if (next !== hovered) {
+      // A different cell: redraw the outline and rebuild the tooltip.
       hovered = next
       draw()
-    }
-    if (next >= 0) {
-      showTooltip(event, cellTip(next))
-    } else hideTooltip()
+      if (next >= 0) showTooltip(event, cellTip(next))
+      else hideTooltip()
+    } else if (next >= 0) moveTooltip(event) // same cell: the tooltip only follows the mouse
   })
   canvas.addEventListener('mouseleave', () => {
     hovered = -1
@@ -351,37 +447,68 @@ export function create(container, data, state) {
   })
 
   // --- Sizing. ---
+  let sizedDpr = 0
   function resize() {
     const r = box.getBoundingClientRect()
     if (!r.width) return
-    width = Math.round(r.width)
-    height = Math.round(width / 1.95)
-    box.style.height = `${height}px`
     const dpr = window.devicePixelRatio || 1
+    const newWidth = Math.round(r.width)
+    const newHeight = Math.round(newWidth / 1.95)
+    // Setting the height of `box` below makes the ResizeObserver call this again: nothing has
+    // changed then, so skip the expensive geometry build.
+    if (newWidth === width && newHeight === height && dpr === sizedDpr) return
+    const oldWidth = width
+    width = newWidth
+    height = newHeight
+    sizedDpr = dpr
+    // Read here, not on every render: reading a style forces the browser to recalculate them.
+    ruleColor = getComputedStyle(container).getPropertyValue('--rule').trim() || '#ccc'
+    box.style.height = `${height}px`
     canvas.width = width * dpr
     canvas.height = height * dpr
     canvas.style.width = `${width}px`
     canvas.style.height = `${height}px`
-    base.width = canvas.width
-    base.height = canvas.height
+    // Margin around the visible map, reduced if the base layer would be too big for a canvas.
+    const fits = Math.sqrt(MAX_BASE_PIXELS / (width * height * dpr * dpr)) // allowed growth
+    const overscan = Math.max(0, Math.min(OVERSCAN, (fits - 1) / 2))
+    marginX = Math.round(width * overscan)
+    marginY = Math.round(height * overscan)
+    base.width = (width + 2 * marginX) * dpr
+    base.height = (height + 2 * marginY) * dpr
     baseDirty = true
     constrain()
+    // The zoom is in pixels of the old size: scale it, so the same part of the map stays in view.
+    if (oldWidth) {
+      const f = width / oldWidth
+      const t = transform
+      sel.call(zoomBehavior.transform, zoomIdentity.translate(t.x * f, t.y * f).scale(t.k))
+    }
     buildGeometry()
     draw()
   }
-  new ResizeObserver(resize).observe(box)
+  const resizeObserver = new ResizeObserver(resize)
+  resizeObserver.observe(box)
 
   return {
     /** @param {import('../state.js').AppState} s */
     update(s) {
       if (!width) resize()
       // Selecting a cell only moves an outline; the base layer needs redrawing only when the
-      // trait, the filters or the highlighted range change.
-      const key = JSON.stringify([s.trait, s.filters, s.histRange])
+      // trait or the filters change.
+      const key = JSON.stringify([s.trait, s.filters])
       if (key === shownKey) return draw()
       shownKey = key
       drawLegend(s)
       invalidate()
+    },
+
+    /** Releases what the map registered outside its own container. */
+    destroy() {
+      document.removeEventListener('keydown', onKeydown)
+      resizeObserver.disconnect()
+      clearTimeout(settleTimer)
+      cancelAnimationFrame(frame)
+      hideTooltip()
     },
   }
 }

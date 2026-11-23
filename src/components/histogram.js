@@ -1,40 +1,82 @@
-// Histogram of a trait as % of species. Clicking a bar picks that range.
-import { axisBottom, axisLeft, bin, extent, max, scaleLinear, select } from 'd3'
+// Histogram of a trait as % of species. Clicking a bar drills into that bar's range: the axis
+// then zooms to it (the caller keeps the trail of ranges).
+import { axisBottom, axisLeft, bin, extent, max, scaleLinear, select, tickStep } from 'd3'
 import { fmt } from '../utils/format.js'
+import { hideTooltip, moveTooltip, showTooltip } from './tooltip.js'
 
-const W = 380
-const H = 230
-const M = { top: 10, right: 12, bottom: 40, left: 40 }
-const BINS = 20
+const DEFAULT_W = 380 // used when the container has no width yet (e.g. a hidden tab)
+const H = 250
+const M = { top: 8, right: 10, bottom: 42, left: 34 }
+const BINS = 10
+// AVONET records measurements to 0.1, so a bar narrower than 0.1 only covers one possible value:
+// the bars would be thin slices with gaps between them. Linear axes therefore use bins that are
+// a multiple of 0.1 wide (in tenths: edges at ..., 23.0, 23.1, 23.2, ...).
+const TENTHS = 10
+const MAX_LIMIT_LABELS = 8 // more bars than this and the labels would not fit
 
 /**
  * @param {HTMLElement} container
  * @param {Object} opts
  * @param {number[]} opts.values      Trait values of the species shown.
- * @param {number[]} [opts.baseValues] Whole-dataset values, drawn as an outline for comparison.
  * @param {{label: string, log?: boolean}} opts.trait
- * @param {[number, number]|null} opts.range  Highlighted range (trait units).
- * @param {(range: [number, number]|null) => void} opts.onPick
+ * @param {[number, number]|null} opts.range  Range to zoom the axis to (trait units); null = all.
+ * @param {boolean} [opts.inclusiveEnd]  Does `range` include its upper end? Bars are [x0, x1) except
+ *   the last one, so a range taken from a bar excludes its upper end unless it is the last bar.
+ * @param {(range: [number, number], inclusiveEnd: boolean) => void} opts.onPick
+ *   Called with the range of a clicked bar.
+ * @returns {{canDrill: boolean}} canDrill: false when no bar can be drilled into any more.
  */
-export function drawHistogram(container, { values, baseValues, trait, range, onPick }) {
+export function drawHistogram(container, { values, trait, range, inclusiveEnd = true, onPick }) {
+  hideTooltip() // the bars are drawn again: the one under the mouse may be gone
+  // Draw at the real width of the container (1 unit = 1 px), so the text keeps its size.
+  const W = Math.max(240, container.clientWidth || DEFAULT_W)
   const tx = trait.log ? Math.log10 : (v) => v
   const inv = trait.log ? (v) => 10 ** v : (v) => v
-  const ref = baseValues ?? values
-  const [lo, hi] = extent(ref, tx)
+  const [lo, hi] = extent(values, tx)
 
-  const x = scaleLinear()
-    .domain([lo ?? 0, hi ?? 1])
-    .nice(BINS)
-    .range([M.left, W - M.right])
-  const binner = bin().domain(x.domain()).thresholds(x.ticks(BINS))
-  const bins = binner(values.map(tx))
-  const baseBins = baseValues ? binner(baseValues.map(tx)) : null
+  // Full view: the extent of the data, rounded. Drilled view: exactly the picked range.
+  let domain = range ? [tx(range[0]), tx(range[1])] : [lo ?? 0, hi ?? 1]
+  // One species, or all values equal: the extent has no width, so no bar would be visible.
+  // Use the tenth that holds the value (or a little margin around it on a log axis).
+  const flat = !range && lo !== undefined && lo === hi
+  if (flat) {
+    const start = trait.log ? lo - 0.05 : Math.floor(lo * TENTHS + 1e-9) / TENTHS
+    domain = [start, trait.log ? hi + 0.05 : start + 1 / TENTHS]
+  }
+  const x = scaleLinear().domain(domain).range([M.left, W - M.right])
+  if (!range && !flat) x.nice(BINS)
+  const [d0, d1] = x.domain()
+  let thresholds = x.ticks(BINS)
+  const tenths = !trait.log && (d1 - d0) / BINS < 1 / TENTHS
+  if (tenths) {
+    thresholds = []
+    for (let k = Math.ceil(d0 * TENTHS - 1e-9); k <= Math.floor(d1 * TENTHS + 1e-9); k++)
+      thresholds.push(k / TENTHS)
+  }
+  // Only the thresholds inside the domain: one on its edge would make an empty zero-width bin.
+  const binner = bin()
+    .domain([d0, d1])
+    .thresholds(thresholds.filter((t) => t > d0 + 1e-9 && t < d1 - 1e-9))
+  // d3 puts a value equal to the upper end of the domain in the last bar; a range that excludes
+  // its upper end (see inclusiveEnd) must not count it.
+  const inDomain = (v) => inclusiveEnd || v < d1 - 1e-9
+  const bins = binner(values.map(tx).filter(inDomain))
+
+  // A bar can be drilled into only if that really narrows the view: its range must be smaller
+  // than the current one and still look different at the precision shown (fmt).
+  const drillable = (b) => b.x1 - b.x0 < d1 - d0 - 1e-9 && fmt(inv(b.x0)) !== fmt(inv(b.x1))
+
+  // fmt() rounds values of 100 and more to whole numbers, which would give the ticks of a
+  // narrow range the same label (250, 250, 250, 251, ...). On the axis and in the tooltips the
+  // decimals therefore follow the step between the labels.
+  const labelAt = (v, step) =>
+    trait.log
+      ? fmt(inv(v))
+      : v.toLocaleString('en-GB', {
+          maximumFractionDigits: Math.min(3, Math.max(0, Math.ceil(-Math.log10(step) - 1e-9))),
+        })
   const pct = (b, total) => (total ? (100 * b.length) / total : 0)
-  const top = Math.max(
-    max(bins, (b) => pct(b, values.length)) ?? 0,
-    baseBins ? (max(baseBins, (b) => pct(b, baseValues.length)) ?? 0) : 0,
-    1,
-  )
+  const top = Math.max(max(bins, (b) => pct(b, values.length)) ?? 0, 1)
   const y = scaleLinear()
     .domain([0, top])
     .nice()
@@ -61,6 +103,10 @@ export function drawHistogram(container, { values, baseValues, trait, range, onP
     )
     .call((g) => g.select('.domain').remove())
 
+  // With few 0.1 bars the axis is labelled at the limits of the bars (16.4, 16.5, 16.6 for two
+  // bars), so each bar can be read as the interval between two labels.
+  const limits = tenths && bins.length <= MAX_LIMIT_LABELS ? [...bins.map((b) => b.x0), d1] : null
+
   svg
     .append('g')
     .attr('class', 'axis')
@@ -68,7 +114,8 @@ export function drawHistogram(container, { values, baseValues, trait, range, onP
     .call(
       axisBottom(x)
         .ticks(5)
-        .tickFormat((d) => fmt(inv(d))),
+        .tickValues(limits)
+        .tickFormat((d) => labelAt(d, tenths && limits ? 1 / TENTHS : tickStep(d0, d1, 5))),
     )
 
   svg
@@ -79,11 +126,15 @@ export function drawHistogram(container, { values, baseValues, trait, range, onP
     .attr('text-anchor', 'middle')
     .text(trait.label)
 
-  const inRange = (b) => {
-    if (!range) return true
-    const mid = inv((b.x0 + b.x1) / 2)
-    return mid >= range[0] && mid <= range[1]
+  /** Tooltip of a bar: its range, how many species it holds and what a click does. */
+  const barTip = (b) => {
+    const step = b.x1 - b.x0
+    return `<strong>${labelAt(b.x0, step)} – ${labelAt(b.x1, step)}</strong>
+      <br>${b.length.toLocaleString('en-GB')} species (${pct(b, values.length).toFixed(1)}%)${
+        drillable(b) ? '<br><em>Click to zoom into this range</em>' : ''
+      }`
   }
+
   const barX = (b) => x(b.x0) + 1
   const barW = (b) => Math.max(0, x(b.x1) - x(b.x0) - 2)
 
@@ -92,31 +143,20 @@ export function drawHistogram(container, { values, baseValues, trait, range, onP
     .selectAll('rect')
     .data(bins)
     .join('rect')
-    .attr('class', (b) => (inRange(b) ? 'bar' : 'bar dim'))
+    .attr('class', 'bar')
     .attr('x', barX)
     .attr('width', barW)
     .attr('y', (b) => y(pct(b, values.length)))
     .attr('height', (b) => y(0) - y(pct(b, values.length)))
-    .style('cursor', 'pointer')
+    .style('cursor', (b) => (drillable(b) ? 'pointer' : 'default'))
     .on('click', (_, b) => {
-      const r = /** @type {[number, number]} */ ([inv(b.x0), inv(b.x1)])
-      onPick(range && range[0] === r[0] && range[1] === r[1] ? null : r)
+      // The upper end of a bar belongs to the next bar, except for the last bar of the chart.
+      const last = b === bins[bins.length - 1]
+      if (drillable(b)) onPick([inv(b.x0), inv(b.x1)], last && inclusiveEnd)
     })
-    .append('title')
-    .text((b) => `${fmt(inv(b.x0))} – ${fmt(inv(b.x1))}: ${b.length} species`)
+    .on('mouseenter', (event, b) => showTooltip(event, barTip(b)))
+    .on('mousemove', (event) => moveTooltip(event))
+    .on('mouseleave', hideTooltip)
 
-  if (baseBins) {
-    // Whole-dataset distribution as an outline so a cell can be compared with it.
-    svg
-      .append('g')
-      .attr('class', 'base')
-      .selectAll('rect')
-      .data(baseBins)
-      .join('rect')
-      .attr('x', barX)
-      .attr('width', barW)
-      .attr('y', (b) => y(pct(b, baseValues.length)))
-      .attr('height', (b) => y(0) - y(pct(b, baseValues.length)))
-      .attr('pointer-events', 'none')
-  }
+  return { canDrill: bins.some(drillable) }
 }

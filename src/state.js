@@ -9,23 +9,8 @@
  *                                          Species field -> value to keep; missing, null or 'all' = no filter.
  * @property {'map'|'groups'|'compare'} tab
  * @property {number|null} selectedCell     Cell id clicked on the map.
- * @property {[number, number]|null} histRange  Trait range picked in the histogram (cell means).
- * @property {number[]} selectedSpecies     Indices of up to 3 species being compared.
+ * @property {number|null} selectedSpecies  Id of the species shown in Details › Species.
  */
-
-export const MAX_COMPARED = 3
-
-/** @returns {AppState} */
-export function initialState() {
-  return {
-    trait: 'handWingIndex',
-    filters: { migration: 'all', primaryLifestyle: 'all', trophicLevel: 'all' },
-    tab: 'map',
-    selectedCell: null,
-    histRange: null,
-    selectedSpecies: [],
-  }
-}
 
 /** @param {AppState} initial */
 export function createState(initial) {
