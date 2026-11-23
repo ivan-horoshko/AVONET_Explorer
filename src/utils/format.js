@@ -34,6 +34,3 @@ export function fmt(value) {
   const digits = a >= 100 ? 0 : 1
   return value.toLocaleString('en-GB', { maximumFractionDigits: digits })
 }
-
-/** Labels of the AVONET `migration` codes. */
-export const MIGRATION_LABELS = { 1: 'Sedentary', 2: 'Partially migratory', 3: 'Migratory' }

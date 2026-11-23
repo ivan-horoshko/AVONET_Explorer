@@ -254,6 +254,12 @@ body.app .topbar-in {
   display: none;
 }
 
+/* The Map view has no species to show: only the Cell tab of the details is available there. */
+.workspace[data-tab='map'] [data-tab='species'],
+.workspace[data-tab='map'] [data-panel='species'] {
+  display: none;
+}
+
 .search {
   position: relative; /* the suggestion list is positioned below the input */
   display: flex;
@@ -425,7 +431,7 @@ body.app .topbar-in {
 .side-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
 }
 
 .field {

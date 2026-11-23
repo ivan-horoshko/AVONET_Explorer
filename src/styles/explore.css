@@ -75,6 +75,40 @@ select {
   margin-top: 18px;
 }
 
+/* Compact version, for buttons next to a heading. */
+.sidebar .ghost.small {
+  margin-top: 0;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+
+/* Secondary buttons look like the dropdowns: same surface, border, radius and font. */
+.ghost {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--chip);
+  border-color: var(--muted);
+}
+
+.ghost:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 1px;
+}
+
+.ghost:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
 /* ---------- Tabs ---------- */
 .tabs {
   display: flex;
@@ -134,21 +168,28 @@ select {
 
 .btn-group {
   display: inline-flex;
-  gap: 0;
 }
 
 .btn-group .ghost {
   border-radius: 0;
-  padding: 7px 12px;
-  font-size: 14px;
+  padding: 8px 12px;
+}
+
+.btn-group .ghost + .ghost {
+  margin-left: -1px; /* neighbours share one border */
 }
 
 .btn-group .ghost:first-child {
-  border-radius: 6px 0 0 6px;
+  border-radius: 8px 0 0 8px;
 }
 
 .btn-group .ghost:last-child {
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.btn-group .ghost:hover,
+.btn-group .ghost:focus-visible {
+  position: relative; /* draw the highlighted border above its neighbours */
 }
 
 .inline {
@@ -281,6 +322,19 @@ select {
   margin: 8px 0 2px;
 }
 
+.crumbs .sep {
+  color: var(--muted);
+}
+
+.crumbs .link-button {
+  font-size: inherit;
+  text-decoration: none;
+}
+
+.crumbs [aria-current] {
+  font-weight: 600;
+}
+
 .note {
   font-size: 12.5px;
   color: var(--ink-2);
@@ -296,21 +350,9 @@ select {
   fill: #4152cc;
 }
 
-#hist .bar.dim {
-  fill: #4152cc;
-  opacity: 0.25;
-}
-
-#hist .base rect {
-  fill: none;
-  stroke: var(--ink-2);
-  stroke-width: 1;
-  stroke-dasharray: 3 2;
-}
-
 #hist .axis text {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 13px;
   fill: var(--ink-2);
 }
 
@@ -319,7 +361,7 @@ select {
 }
 
 #hist .axis-title {
-  font-size: 11px;
+  font-size: 13px; /* same as the breadcrumb (.chart-label) and the axis labels */
   fill: var(--ink-2);
 }
 
@@ -327,16 +369,13 @@ select {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 70vh;
-  overflow-y: auto;
 }
 
 .sp-list li {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
+  display: flex;
+  justify-content: space-between;
   gap: 10px;
-  align-items: center;
-  padding: 6px 0;
+  padding: 5px 0;
   border-bottom: 1px solid var(--rule);
   font-size: 13px;
 }
@@ -360,4 +399,18 @@ select {
 
 .swatches i {
   display: block;
+}
+
+.no-data {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.no-data i {
+  width: 14px;
+  height: 12px;
 }

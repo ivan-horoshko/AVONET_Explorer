@@ -19,8 +19,12 @@ const status = document.querySelector('#status')
 // The tabs work even while the data is loading. The open view is also written on the workspace
 // (data-tab="map" | "groups" | "compare") so the CSS can show sidebar parts only for some views.
 const workspace = document.querySelector('.workspace')
-createTabs(document.querySelector('#view-tabs'), (name) => (workspace.dataset.tab = name))
 const detailTabs = createTabs(document.querySelector('#detail-tabs'))
+createTabs(document.querySelector('#view-tabs'), (name) => {
+  workspace.dataset.tab = name
+  // The Map view hides the Species tab of the details (see main.css): go back to Cell.
+  if (name === 'map') detailTabs.select('cell')
+})
 
 loadData()
   .then((data) => {
@@ -33,7 +37,6 @@ loadData()
       compared: [],
       compareLayout: savedLayout(), // 'expanded' or 'grid' (sidebar › Layout)
       selectedCell: null, // id of the map cell clicked in the Map view
-      histRange: null, // [min, max] of the histogram bar picked, highlighted on the map
     })
 
     // Selecting a species (from the search or a dot in Groups) also opens the Species tab.
@@ -100,7 +103,7 @@ loadData()
     // Views and detail panels. Those with an update() are redrawn when the state changes.
     const map = mapView.create(document.querySelector('#map-view'), data, state)
     const compare = compareView.create(document.querySelector('#compare-view'), data)
-    createCellPanel(document.querySelector('#cell-panel'))
+    const cellPanel = createCellPanel(document.querySelector('#cell-panel'), data, state)
     const groups = groupView.create(document.querySelector('#group-view'), data, state, {
       selectSpecies,
       toggleFilter,
@@ -137,6 +140,7 @@ loadData()
       compare,
       speciesPanel,
       map,
+      cellPanel,
     ]
     for (const part of parts) {
       state.subscribe(part.update)

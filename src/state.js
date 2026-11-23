@@ -9,23 +9,14 @@
  *                                          Species field -> value to keep; missing, null or 'all' = no filter.
  * @property {'map'|'groups'|'compare'} tab
  * @property {number|null} selectedCell     Cell id clicked on the map.
- * @property {[number, number]|null} histRange  Trait range picked in the histogram (cell means).
- * @property {number[]} selectedSpecies     Indices of up to 3 species being compared.
+ * @property {number|null} selectedSpecies  Id of the species shown in Details › Species.
+ * @property {{id: number, slot: number}[]} compared  Species in the comparison (Compare view);
+ *                                          slot = its colour (0, 1, 2), kept until removed.
+ * @property {'expanded'|'grid'} compareLayout  Layout of the Compare view (sidebar › Layout).
  */
 
+/** Maximum number of species in the comparison. */
 export const MAX_COMPARED = 3
-
-/** @returns {AppState} */
-export function initialState() {
-  return {
-    trait: 'handWingIndex',
-    filters: { migration: 'all', primaryLifestyle: 'all', trophicLevel: 'all' },
-    tab: 'map',
-    selectedCell: null,
-    histRange: null,
-    selectedSpecies: [],
-  }
-}
 
 /** @param {AppState} initial */
 export function createState(initial) {
