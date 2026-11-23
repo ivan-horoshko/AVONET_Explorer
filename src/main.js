@@ -27,6 +27,8 @@ loadData()
       trait: 'handWingIndex', // trait chosen in the sidebar
       filters: {}, // "Species shown" filters, e.g. { migration: 3 } (see data/filters.js)
       selectedSpecies: null, // id of the species shown in Details › Species
+      selectedCell: null, // id of the map cell clicked in the Map view
+      histRange: null, // [min, max] of the histogram bar picked, highlighted on the map
     })
 
     // Selecting a species (from the search or a dot in Groups) also opens the Species tab.
@@ -70,7 +72,7 @@ loadData()
     )
 
     // Views and detail panels. Those with an update() are redrawn when the state changes.
-    mapView.create(document.querySelector('#map-view'), data)
+    const map = mapView.create(document.querySelector('#map-view'), data, state)
     compareView.create(document.querySelector('#compare-view'), data)
     createCellPanel(document.querySelector('#cell-panel'))
     const groups = groupView.create(document.querySelector('#group-view'), data, state, {
@@ -79,7 +81,7 @@ loadData()
     })
     const speciesPanel = createSpeciesPanel(document.querySelector('#species-panel'), data)
 
-    for (const part of [filters, statusBar, groups, speciesPanel]) {
+    for (const part of [filters, statusBar, groups, speciesPanel, map]) {
       state.subscribe(part.update)
       part.update(state.get())
     }
