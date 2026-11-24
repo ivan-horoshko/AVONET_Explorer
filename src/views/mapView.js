@@ -56,6 +56,7 @@ export function create(container, data, state) {
             .join('')}
         </select>
       </label>
+      <h2 class="map-title" id="map-title"></h2>
       <span class="hint">Scroll to zoom · drag to move · click a cell</span>
       <span class="help">
         <button type="button" class="ghost round" id="help-btn" aria-expanded="false" aria-controls="help-pop">?</button>
@@ -66,13 +67,15 @@ export function create(container, data, state) {
         </div>
       </span>
     </div>
-    <div class="map-box"><canvas id="map" role="img" aria-label="World map of the average trait per grid cell"></canvas></div>
+    <div class="map-stage"><div class="map-box"><canvas id="map" role="img" aria-label="World map of the average trait per grid cell"></canvas></div></div>
     <div class="map-legend" id="legend"></div>`
 
+  const stage = container.querySelector('.map-stage')
   const box = container.querySelector('.map-box')
   const canvas = container.querySelector('#map')
   const ctx = canvas.getContext('2d')
   const legendEl = container.querySelector('#legend')
+  const titleEl = container.querySelector('#map-title')
 
   // --- Geometry, built once: the projection and one Path2D per cell. ---
   const projection = geoNaturalEarth1()
@@ -223,9 +226,7 @@ export function create(container, data, state) {
     baseCtx.lineWidth = 0.5 / k
     baseCtx.strokeStyle = 'rgba(255,255,255,0.55)'
     baseCtx.stroke(bordersPath)
-    baseCtx.lineWidth = 0.4 / k
-    baseCtx.strokeStyle = 'rgba(80,90,100,0.35)'
-    baseCtx.stroke(landPath)
+    baseCtx.stroke(landPath) // coastlines: the same line as the borders inside the countries
     baseCtx.restore()
     baseDirty = false
     baseTransform = transform
@@ -295,6 +296,7 @@ export function create(container, data, state) {
   function drawLegend(s) {
     const d = getDerived(data, s)
     const labels = [d.extent[0], ...d.thresholds, d.extent[1]]
+    titleEl.innerHTML = `<span>Average trait per cell</span> ${traitByKey(s.trait).label}`
     legendEl.innerHTML = `
       <p class="legend-title">Cell average, ${traitByKey(s.trait).label.toLowerCase()}</p>
       <div class="swatches">${RAMP.map((c) => `<i style="background:${c}"></i>`).join('')}</div>
@@ -303,6 +305,12 @@ export function create(container, data, state) {
   }
 
   // --- Zoom and pan. ---
+  // The "Jump to" menu keeps showing the chosen region while the map stays where it took it;
+  // any other move of the map clears it: a drag or the wheel (the zoom event has a
+  // sourceEvent; the jump and resizes have none) or the +, − and Reset buttons (see below).
+  const clearJump = () => {
+    if (jump.value !== '') jump.value = ''
+  }
   const zoomBehavior = zoom()
     .scaleExtent([1, 60])
     .on('start', () => {
@@ -314,6 +322,7 @@ export function create(container, data, state) {
     .on('end', () => (moving = false))
     .on('zoom', (event) => {
       transform = event.transform
+      if (event.sourceEvent) clearJump()
       schedule() // cheap: moves the last render
       clearTimeout(settleTimer)
       // Sharp render when the gesture pauses, but only if the picture is out of date: after a
@@ -338,26 +347,31 @@ export function create(container, data, state) {
 
   container
     .querySelector('#zoom-in')
-    .addEventListener('click', () => sel.transition().duration(250).call(zoomBehavior.scaleBy, 1.6))
-  container.querySelector('#zoom-out').addEventListener('click', () =>
+    .addEventListener('click', () => {
+      clearJump()
+      sel.transition().duration(250).call(zoomBehavior.scaleBy, 1.6)
+    })
+  container.querySelector('#zoom-out').addEventListener('click', () => {
+    clearJump()
     sel
       .transition()
       .duration(250)
-      .call(zoomBehavior.scaleBy, 1 / 1.6),
-  )
+      .call(zoomBehavior.scaleBy, 1 / 1.6)
+  })
   container
     .querySelector('#zoom-reset')
-    .addEventListener('click', () =>
-      sel.transition().duration(400).call(zoomBehavior.transform, zoomIdentity),
-    )
+    .addEventListener('click', () => {
+      clearJump()
+      sel.transition().duration(400).call(zoomBehavior.transform, zoomIdentity)
+    })
 
   const jump = container.querySelector('#jump')
   jump.addEventListener('change', () => {
     const region = REGIONS[jump.value]
     if (jump.value === '') return
-    if (!region) {
-      sel.transition().duration(500).call(zoomBehavior.transform, zoomIdentity)
-    } else {
+    let target = zoomIdentity
+    let duration = 500
+    if (region) {
       const [w, s, e, n] = region
       const pts = [
         [w, s],
@@ -370,13 +384,13 @@ export function create(container, data, state) {
       const y0 = Math.min(...pts.map((p) => p[1]))
       const y1 = Math.max(...pts.map((p) => p[1]))
       const k = Math.min(60, 0.9 / Math.max((x1 - x0) / width, (y1 - y0) / height))
-      const t = zoomIdentity
+      target = zoomIdentity
         .translate(width / 2, height / 2)
         .scale(k)
         .translate(-(x0 + x1) / 2, -(y0 + y1) / 2)
-      sel.transition().duration(600).call(zoomBehavior.transform, t)
+      duration = 600
     }
-    jump.value = ''
+    sel.transition().duration(duration).call(zoomBehavior.transform, target)
   })
 
   // Help popover.
@@ -401,6 +415,10 @@ export function create(container, data, state) {
     const lonLat = projection.invert([bx, by])
     if (!lonLat) return -1
     const [lon, lat] = lonLat
+    // The inverse also answers for points outside the outline of the world (the corners);
+    // projecting the result again lands elsewhere there, so reject those points.
+    const back = projection([lon, lat])
+    if (!back || Math.hypot(back[0] - bx, back[1] - by) > 1) return -1
     const list = columns.get(Math.floor(lon))
     if (!list) return -1
     for (const id of list) {
@@ -444,18 +462,25 @@ export function create(container, data, state) {
     const d = getDerived(data, state.get())
     if (id >= 0 && !Number.isNaN(d.mean[id]))
       state.set({ selectedCell: state.get().selectedCell === id ? null : id })
+    else if (state.get().selectedCell != null) state.set({ selectedCell: null }) // empty spot
+  })
+  // The space around the map also deselects.
+  stage.addEventListener('click', (event) => {
+    if (event.target === stage && state.get().selectedCell != null) state.set({ selectedCell: null })
   })
 
   // --- Sizing. ---
   let sizedDpr = 0
   function resize() {
-    const r = box.getBoundingClientRect()
-    if (!r.width) return
+    // The map fills the free space under the toolbar (the legend stays visible below it),
+    // keeping its aspect ratio.
+    const r = stage.getBoundingClientRect()
+    if (!r.width || !r.height) return
     const dpr = window.devicePixelRatio || 1
-    const newWidth = Math.round(r.width)
+    const newWidth = Math.max(1, Math.floor(Math.min(r.width, r.height * 1.95)))
     const newHeight = Math.round(newWidth / 1.95)
-    // Setting the height of `box` below makes the ResizeObserver call this again: nothing has
-    // changed then, so skip the expensive geometry build.
+    // Resizing `box` does not change the stage, but skip the expensive geometry build anyway
+    // when nothing changed.
     if (newWidth === width && newHeight === height && dpr === sizedDpr) return
     const oldWidth = width
     width = newWidth
@@ -463,6 +488,7 @@ export function create(container, data, state) {
     sizedDpr = dpr
     // Read here, not on every render: reading a style forces the browser to recalculate them.
     ruleColor = getComputedStyle(container).getPropertyValue('--rule').trim() || '#ccc'
+    box.style.width = `${width}px`
     box.style.height = `${height}px`
     canvas.width = width * dpr
     canvas.height = height * dpr
@@ -487,7 +513,7 @@ export function create(container, data, state) {
     draw()
   }
   const resizeObserver = new ResizeObserver(resize)
-  resizeObserver.observe(box)
+  resizeObserver.observe(stage)
 
   return {
     /** @param {import('../state.js').AppState} s */

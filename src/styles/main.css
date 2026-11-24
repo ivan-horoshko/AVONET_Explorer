@@ -144,7 +144,60 @@ body.app .topbar-in {
   grid-template-rows: minmax(0, 1fr) 32px; /* content | status bar */
 }
 
+.workspace.sidebar-hidden {
+  grid-template-columns: 44px minmax(0, 1fr) 360px;
+}
+
+/* Collapsed: only the toggle button stays visible in a narrow strip. */
+.workspace.sidebar-hidden .sidebar > :not(.sidebar-toggle),
+.workspace.details-hidden .details > :not(.sidebar-toggle) {
+  display: none;
+}
+
+.workspace.details-hidden {
+  grid-template-columns: 280px minmax(0, 1fr) 44px;
+}
+
+.workspace.sidebar-hidden.details-hidden {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+
+.details {
+  position: relative;
+}
+
+/* Details toggle on the left edge; leave room for it before the tabs. */
+.details .sidebar-toggle {
+  right: auto;
+  left: 10px;
+}
+
+.details .tabs {
+  padding-left: 46px;
+}
+
+.sidebar-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  font: inherit;
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+  color: var(--ink);
+  background: var(--rule);
+}
+
 .sidebar {
+  position: relative;
   background: var(--surface);
   border-right: 1px solid var(--rule);
   overflow: auto;

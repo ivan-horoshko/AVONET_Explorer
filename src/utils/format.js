@@ -19,8 +19,10 @@ export const TRAITS = [
   { key: 'tailLength', label: 'Tail length', short: 'Tail', unit: 'mm' },
   { key: 'tarsusLength', label: 'Tarsus length', short: 'Tarsus', unit: 'mm' },
   { key: 'beakLengthCulmen', label: 'Beak length (culmen)', short: 'Beak', unit: 'mm' },
+  { key: 'beakLengthNares', label: 'Beak length (nares)', short: 'Beak n.', unit: 'mm' },
   { key: 'beakWidth', label: 'Beak width', short: 'Beak w.', unit: 'mm' },
   { key: 'beakDepth', label: 'Beak depth', short: 'Beak d.', unit: 'mm' },
+  { key: 'secondary1', label: 'Secondary length', short: 'Second.', unit: 'mm' },
   { key: 'kippsDistance', label: "Kipp's distance", short: 'Kipp', unit: 'mm' },
 ]
 

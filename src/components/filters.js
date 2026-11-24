@@ -28,6 +28,22 @@ export function createFilters(container, clearButton, data, state) {
     selects[field] = select
   }
 
+  // One help button for all the filters: explains each of them in a single popover.
+  const helpBtn = document.querySelector('#filters-help-btn')
+  const helpPop = document.querySelector('#filters-help')
+  helpPop.innerHTML = Object.values(FILTERS)
+    .map(({ label, help }) => `<p><strong>${label}.</strong> ${help}</p>`)
+    .join('')
+  const setHelp = (open) => {
+    helpPop.hidden = !open
+    helpBtn.setAttribute('aria-expanded', String(open))
+  }
+  helpBtn.addEventListener('click', () => setHelp(helpPop.hidden))
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setHelp(false))
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#filters-help-btn, #filters-help')) setHelp(false)
+  })
+
   clearButton.addEventListener('click', () => state.set({ filters: {} }))
 
   // Keep the menus in sync with the state (a filter can also be set by clicking a group).

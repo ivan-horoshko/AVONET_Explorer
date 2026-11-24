@@ -4,9 +4,13 @@ import { drawHistogram } from '../components/histogram.js'
 import { getDerived, meanOf } from '../data/aggregate.js'
 import { fmt, traitByKey } from '../utils/format.js'
 
-// The species are listed (the first LIST_MAX by trait value) when the range holds that many or
-// fewer, or when no bar can be drilled into any more: the list could not get any shorter.
-const LIST_MAX = 25
+/** Centre of a 1° cell, e.g. "12.5° N, 45.5° E". */
+function cellCoords(cell) {
+  const lat = (cell.south + cell.north) / 2
+  const lon = cell.west + 0.5
+  const f = (v, pos, neg) => `${Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: 1 })}° ${v >= 0 ? pos : neg}`
+  return `${f(lat, 'N', 'S')}, ${f(lon, 'E', 'W')}`
+}
 
 /**
  * @param {HTMLElement} container
@@ -20,12 +24,17 @@ export function createCellPanel(container, data, state) {
   // other filters or another trait): `trailKey` remembers which values it belongs to.
   let trail = /** @type {{range: [number, number], inclusiveEnd: boolean}[]} */ ([])
   let trailKey = ''
+  // A bar that cannot be drilled into any further is selected instead: its species are listed.
+  let bin = /** @type {{range: [number, number], inclusiveEnd: boolean}|null} */ (null)
+  let sortDesc = false // order of the species list of a selected bar: A–Z or Z–A
+  let drawnWidth = 0 // width of the panel at the last render
   let current = null // the last state received, to redraw after a click on the histogram
 
   container.addEventListener('click', (e) => {
     const crumb = e.target.closest('button[data-crumb]')
     if (!crumb) return
     trail = trail.slice(0, Number(crumb.dataset.crumb))
+    bin = null
     render(current)
   })
 
@@ -48,6 +57,7 @@ export function createCellPanel(container, data, state) {
     if (key !== trailKey) {
       trailKey = key
       trail = []
+      bin = null
     }
     render(s)
   }
@@ -65,11 +75,13 @@ export function createCellPanel(container, data, state) {
     const values = shown.map((sp) => sp[s.trait])
 
     const heading = cell
-      ? `<p class="eyebrow">Cell ${cell.worldId}</p>
-         <h2>${cell.countries.length ? cell.countries.slice(0, 3).join(', ') : 'Open land'}</h2>
-         <button type="button" class="ghost" id="clear-cell">Back to whole dataset</button>`
+      ? `<p class="eyebrow crumbs-eyebrow">
+           <button type="button" class="link-button" id="clear-cell" title="Back to the whole dataset (Esc)">All species</button>
+           <span class="sep">›</span> ${cellCoords(cell)}</p>
+         <h2>${cell.countries.length ? cell.countries.slice(0, 3).join(', ') : 'Open land'}</h2>`
       : `<p class="eyebrow">Whole dataset</p><h2>All species</h2>`
 
+    drawnWidth = container.clientWidth
     container.innerHTML = `<div class="panel-body">
       ${heading}
       <dl class="stats">
@@ -80,7 +92,7 @@ export function createCellPanel(container, data, state) {
       <p class="chart-label crumbs">${crumbs(trail)}</p>
       <div id="hist"></div>
       <p class="note">Bars show % of ${cell ? 'the species in this cell' : 'all species'}.
-        Click a bar to zoom into its range.</p>
+        Click a bar to zoom into its range; once the bars are 0.1 wide, to list its species.</p>
       <div id="species-list"></div>
     </div>`
 
@@ -95,6 +107,14 @@ export function createCellPanel(container, data, state) {
       inclusiveEnd: step ? step.inclusiveEnd : true,
       onPick: (range, inclusiveEnd) => {
         trail = [...trail, { range, inclusiveEnd }]
+        bin = null
+        render(s)
+      },
+      selected: bin ? bin.range : null,
+      onSelect: (range, inclusiveEnd) => {
+        // Clicking the selected bar again clears the selection.
+        const same = bin && bin.range[0] === range[0] && bin.range[1] === range[1]
+        bin = same ? null : { range, inclusiveEnd }
         render(s)
       },
     })
@@ -107,21 +127,45 @@ export function createCellPanel(container, data, state) {
       (sp) => sp[s.trait] >= lo && (inclusive ? sp[s.trait] <= hi : sp[s.trait] < hi),
     )
     const listEl = container.querySelector('#species-list')
-    if (inRange.length === 0) {
-      listEl.innerHTML = `<p class="note">No species.</p>`
-    } else if (inRange.length <= LIST_MAX || !canDrill) {
-      const top = [...inRange].sort((a, b) => b[s.trait] - a[s.trait]).slice(0, LIST_MAX)
-      const more = inRange.length - top.length
-      listEl.innerHTML = `<p class="chart-label">${
-        more > 0 ? `First ${top.length} of ${inRange.length.toLocaleString('en-GB')}` : `${top.length}`
-      } species, by ${trait.short} (highest first)</p>
-        <ul class="sp-list">${top
-          .map((sp) => `<li><i>${sp.name}</i><span class="sp-val">${fmt(sp[s.trait])}</span></li>`)
-          .join('')}</ul>`
+    if (bin) {
+      // The species of the selected bar, in alphabetical order.
+      const [a, b] = bin.range
+      // Values are measured to 0.1, so a 0.1-wide bar holds one value (a), or two (a and b)
+      // when it is the last bar of the chart and so includes its upper end.
+      const narrow = !trait.log && b - a <= 0.1 + 1e-9
+      const what = !narrow
+        ? `in ${fmt(a)}–${fmt(b)}`
+        : bin.inclusiveEnd
+          ? `with values ${fmt(a)} and ${fmt(b)}`
+          : `with value ${fmt(a)}`
+      const inBin = inRange
+        .filter((sp) => sp[s.trait] >= a - 1e-9 && (bin.inclusiveEnd ? sp[s.trait] <= b + 1e-9 : sp[s.trait] < b - 1e-9))
+        .sort((x, y) => (sortDesc ? y.name.localeCompare(x.name) : x.name.localeCompare(y.name)))
+      listEl.innerHTML = `<div class="list-head">
+          <p class="chart-label">${inBin.length.toLocaleString('en-GB')} species ${what}</p>
+          <button type="button" class="ghost small" id="sort-btn"
+            aria-label="Sort order, now ${sortDesc ? 'Z to A' : 'A to Z'}">${sortDesc ? 'Z–A ↑' : 'A–Z ↓'}</button>
+        </div>
+        <ul class="sp-list">${inBin.map((sp) => `<li><i>${sp.name}</i></li>`).join('')}</ul>`
+      listEl.querySelector('#sort-btn').addEventListener('click', () => {
+        sortDesc = !sortDesc
+        render(s)
+      })
     } else {
-      listEl.innerHTML = `<p class="note">Zoom in to ${LIST_MAX} species or fewer to list them.</p>`
+      // No list until a bar is selected.
+      listEl.innerHTML = canDrill
+        ? ''
+        : `<p class="note">Click a bar to list its species.</p>`
     }
   }
+
+  // The histogram is drawn at the width of its container. A collapsed (hidden) panel has no
+  // width, so draw again when the panel gets one, or changes it (window, sidebar).
+  // `drawnWidth` is the width every render drew at (0 while collapsed), see render().
+  new ResizeObserver(() => {
+    const w = container.clientWidth
+    if (current && w && w !== drawnWidth) render(current)
+  }).observe(container)
 
   return { update }
 }

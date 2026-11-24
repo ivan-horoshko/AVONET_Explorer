@@ -71,8 +71,73 @@ select {
   padding: 8px 10px;
 }
 
+/* Menus react like the buttons: highlighted on hover, outlined on keyboard focus. */
+select {
+  cursor: pointer;
+}
+
+select:hover:not(:disabled) {
+  background: var(--chip);
+  border-color: var(--muted);
+}
+
+select:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 1px;
+}
+
 .sidebar .ghost {
   margin-top: 18px;
+}
+
+/* One help button next to "Species shown"; its popover covers the width of the section. */
+#filters-section {
+  position: relative;
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar .ghost.round.small {
+  margin-top: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 12px;
+}
+
+#filters-help {
+  left: 0;
+  right: 0;
+  top: 30px;
+  width: auto;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+#filters-help p {
+  margin: 0 0 8px;
+}
+
+#filters-help p:last-child {
+  margin: 0;
+}
+
+/* Species filters: dropdowns take 75% of the sidebar, with room under each label. */
+#filters .field {
+  display: grid; /* label above its dropdown */
+  gap: 9px;
+}
+
+#filters select {
+  width: 75%;
+}
+
+.sidebar .side-group {
+  width: 100%;
 }
 
 /* Compact version, for buttons next to a heading. */
@@ -232,7 +297,48 @@ select {
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
 }
 
+#map-view:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#map-view > .map-toolbar,
+#map-view > .map-legend {
+  flex: none;
+}
+
+.map-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-title span {
+  margin-right: 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.map-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
 .map-box {
+  flex: none;
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
@@ -326,7 +432,10 @@ select {
   color: var(--muted);
 }
 
+.crumbs-eyebrow .link-button,
 .crumbs .link-button {
+  letter-spacing: inherit;
+  text-transform: inherit;
   font-size: inherit;
   text-decoration: none;
 }
@@ -348,6 +457,52 @@ select {
 
 #hist .bar {
   fill: #4152cc;
+  cursor: pointer;
+}
+
+#hist .bar.selected {
+  fill: #4152cc;
+}
+
+/* The other bars: no fill, a dashed black outline over a white one (black and white dashes).
+   pointer-events: all keeps the empty inside clickable, so another bar can be selected. */
+#hist .bar.dim {
+  fill: none;
+  stroke: #111;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  pointer-events: all;
+}
+
+#hist .bar-halo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+}
+
+/* The label and the sort button share one height and font size. */
+.list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.list-head .chart-label,
+.list-head .ghost {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.list-head .ghost {
+  padding: 0 10px;
+  white-space: nowrap;
 }
 
 #hist .axis text {

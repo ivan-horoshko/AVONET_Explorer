@@ -24,9 +24,16 @@ const MAX_LIMIT_LABELS = 8 // more bars than this and the labels would not fit
  *   the last one, so a range taken from a bar excludes its upper end unless it is the last bar.
  * @param {(range: [number, number], inclusiveEnd: boolean) => void} opts.onPick
  *   Called with the range of a clicked bar.
+ * @param {[number, number]|null} [opts.selected]  Range of the bar to highlight (a bar that cannot be
+ *   drilled into is selected instead).
+ * @param {(range: [number, number], inclusiveEnd: boolean) => void} [opts.onSelect]
+ *   Called with the range of a clicked bar that cannot be drilled into.
  * @returns {{canDrill: boolean}} canDrill: false when no bar can be drilled into any more.
  */
-export function drawHistogram(container, { values, trait, range, inclusiveEnd = true, onPick }) {
+export function drawHistogram(
+  container,
+  { values, trait, range, inclusiveEnd = true, onPick, selected = null, onSelect },
+) {
   hideTooltip() // the bars are drawn again: the one under the mouse may be gone
   // Draw at the real width of the container (1 unit = 1 px), so the text keeps its size.
   const W = Math.max(240, container.clientWidth || DEFAULT_W)
@@ -64,7 +71,11 @@ export function drawHistogram(container, { values, trait, range, inclusiveEnd = 
 
   // A bar can be drilled into only if that really narrows the view: its range must be smaller
   // than the current one and still look different at the precision shown (fmt).
-  const drillable = (b) => b.x1 - b.x0 < d1 - d0 - 1e-9 && fmt(inv(b.x0)) !== fmt(inv(b.x1))
+  // Bars 0.1 wide (or narrower) are the finest level: they are selected, not drilled into.
+  const drillable = (b) =>
+    b.x1 - b.x0 < d1 - d0 - 1e-9 &&
+    fmt(inv(b.x0)) !== fmt(inv(b.x1)) &&
+    (trait.log || b.x1 - b.x0 > 1 / TENTHS + 1e-9)
 
   // fmt() rounds values of 100 and more to whole numbers, which would give the ticks of a
   // narrow range the same label (250, 250, 250, 251, ...). On the axis and in the tooltips the
@@ -131,28 +142,52 @@ export function drawHistogram(container, { values, trait, range, inclusiveEnd = 
     const step = b.x1 - b.x0
     return `<strong>${labelAt(b.x0, step)} – ${labelAt(b.x1, step)}</strong>
       <br>${b.length.toLocaleString('en-GB')} species (${pct(b, values.length).toFixed(1)}%)${
-        drillable(b) ? '<br><em>Click to zoom into this range</em>' : ''
+        drillable(b) ? '<br><em>Click to zoom into this range</em>' : '<br><em>Click to list its species</em>'
       }`
   }
 
-  const barX = (b) => x(b.x0) + 1
-  const barW = (b) => Math.max(0, x(b.x1) - x(b.x0) - 2)
+  const isSelected = (b) =>
+    selected !== null &&
+    Math.abs(tx(selected[0]) - b.x0) < 1e-9 &&
+    Math.abs(tx(selected[1]) - b.x1) < 1e-9
+  // Bars are separated by a small gap, except while one is selected: the outlines of the others
+  // then touch, so together they read as one continuous silhouette, not as separate strips.
+  const gap = selected === null ? 1 : 0
+  const barX = (b) => x(b.x0) + gap
+  const barW = (b) => Math.max(0, x(b.x1) - x(b.x0) - 2 * gap)
+
+  // With a bar selected, the others lose their fill and get a black outline with a white
+  // halo (drawn first, underneath); the selected bar stays blue.
+  if (selected !== null) {
+    svg
+      .append('g')
+      .attr('pointer-events', 'none')
+      .selectAll('rect')
+      .data(bins.filter((b) => !isSelected(b)))
+      .join('rect')
+      .attr('class', 'bar-halo')
+      .attr('x', barX)
+      .attr('width', barW)
+      .attr('y', (b) => y(pct(b, values.length)))
+      .attr('height', (b) => y(0) - y(pct(b, values.length)))
+  }
 
   svg
     .append('g')
     .selectAll('rect')
     .data(bins)
     .join('rect')
-    .attr('class', 'bar')
+    .attr('class', (b) => (selected === null ? 'bar' : isSelected(b) ? 'bar selected' : 'bar dim'))
     .attr('x', barX)
     .attr('width', barW)
     .attr('y', (b) => y(pct(b, values.length)))
     .attr('height', (b) => y(0) - y(pct(b, values.length)))
-    .style('cursor', (b) => (drillable(b) ? 'pointer' : 'default'))
     .on('click', (_, b) => {
       // The upper end of a bar belongs to the next bar, except for the last bar of the chart.
       const last = b === bins[bins.length - 1]
-      if (drillable(b)) onPick([inv(b.x0), inv(b.x1)], last && inclusiveEnd)
+      const r = [inv(b.x0), inv(b.x1)]
+      if (drillable(b)) onPick(r, last && inclusiveEnd)
+      else onSelect?.(r, last && inclusiveEnd)
     })
     .on('mouseenter', (event, b) => showTooltip(event, barTip(b)))
     .on('mousemove', (event) => moveTooltip(event))

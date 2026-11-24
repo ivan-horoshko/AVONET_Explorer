@@ -112,6 +112,35 @@ loadData()
       onAdd: addToComparison,
     })
 
+    // Show/hide the sidebar and the details panel (both shown by default).
+    const workspace = document.querySelector('.workspace')
+    for (const [id, cls, name] of [
+      ['#sidebar-toggle', 'sidebar-hidden', 'sidebar'],
+      ['#details-toggle', 'details-hidden', 'details'],
+    ]) {
+      const toggle = document.querySelector(id)
+      toggle.addEventListener('click', () => {
+        const hidden = workspace.classList.toggle(cls)
+        toggle.setAttribute('aria-expanded', !hidden)
+        const label = `${hidden ? 'Show' : 'Hide'} ${name}`
+        toggle.setAttribute('aria-label', label)
+        toggle.title = label
+      })
+    }
+
+    // Esc clears the selected cell, unless a menu or text field is being used or a help popover
+    // is open (Esc closes that first). Capture phase: runs before the popovers close themselves.
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape' || state.get().selectedCell == null) return
+        if (e.target.closest?.('input, select, textarea')) return
+        if (document.querySelector('.popover:not([hidden])')) return
+        state.set({ selectedCell: null })
+      },
+      true,
+    )
+
     // Sidebar › Layout (Compare tab): Expanded or Grid.
     const layoutHint = document.querySelector('#layout-hint')
     const layoutButtons = document.querySelectorAll('#compare-layout button')
