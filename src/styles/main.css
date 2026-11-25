@@ -522,11 +522,6 @@ body.app .topbar-in {
   color: var(--muted);
 }
 
-/* The title is measured against the width of the panel, not of the window (container query). */
-.toolbar-box {
-  container-type: inline-size;
-}
-
 /* Group by and Sort by on the left, Log scale on the right, the title centred in the free
    space between them (same row). */
 .toolbar {
@@ -561,7 +556,7 @@ body.app .topbar-in {
 }
 
 /* Log scale looks and reacts like the dropdowns: same box, same hover (see select:hover). */
-.toolbar label.hint {
+.toolbar label.log-option {
   cursor: pointer;
   background: var(--surface);
   border: 1px solid var(--rule);
@@ -570,12 +565,12 @@ body.app .topbar-in {
   font-size: inherit; /* same text size as the "Group by" and "Sort by" captions */
 }
 
-.toolbar label.hint:hover {
+.toolbar label.log-option:hover {
   background: var(--chip);
   border-color: var(--muted);
 }
 
-.toolbar label.hint:has(input:focus-visible) {
+.toolbar label.log-option:has(input:focus-visible) {
   outline: 2px solid var(--a);
   outline-offset: 1px;
 }

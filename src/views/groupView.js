@@ -83,12 +83,18 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
   }
   helpBtn.addEventListener('click', () => setHelp(helpPop.hidden))
   document.addEventListener('keydown', (e) => e.key === 'Escape' && setHelp(false))
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#log-help-btn, #log-help')) setHelp(false)
-  })
+  // Capture phase: dots stop their click from bubbling (so the row does not filter), and a
+  // bubbling listener would never see those clicks.
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (!e.target.closest('#log-help-btn, #log-help')) setHelp(false)
+    },
+    true,
+  )
 
-  // The Log scale option is highlighted on hover (see .hint in main.css).
-  d3.select(logCheck.node().parentNode).classed('hint', true)
+  // The Log scale option looks like the dropdowns and is highlighted on hover (.log-option).
+  d3.select(logCheck.node().parentNode).classed('log-option', true)
 
   let current = state.get()
 

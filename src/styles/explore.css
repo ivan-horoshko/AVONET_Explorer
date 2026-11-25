@@ -603,3 +603,61 @@ select:focus-visible {
   width: 14px;
   height: 12px;
 }
+
+/* Species photo and its credit line (Details › Species). */
+.photo {
+  --photo-height: 220px; /* photo and placeholder share it, so the panel does not jump */
+  margin: 0 0 12px;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: var(--photo-height);
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--chip);
+}
+
+.photo figcaption {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.photo figcaption a {
+  color: inherit;
+}
+
+/* Placeholder for a species without a photo (same size as the photo). */
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--photo-height);
+  border: 1px dashed var(--rule);
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.photo-placeholder.loading svg {
+  animation: photo-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes photo-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-placeholder.loading svg {
+    animation: none;
+  }
+}

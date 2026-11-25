@@ -140,12 +140,12 @@ loadData()
       (e) => {
         if (e.key !== 'Escape') return
         const { selectedCell, selectedSpecies } = state.get()
-        // In Groups, Esc deselects the circled species; in Map, it clears the selected cell.
-        const inGroups = workspace.dataset.tab === 'groups'
-        if (inGroups ? selectedSpecies === null : selectedCell == null) return
+        // In Groups, Esc first deselects the circled species; otherwise it clears the cell.
+        const deselect = workspace.dataset.tab === 'groups' && selectedSpecies !== null
+        if (!deselect && selectedCell == null) return
         if (e.target.closest?.('input, select, textarea')) return
         if (document.querySelector('.popover:not([hidden])')) return
-        if (inGroups) deselectSpecies()
+        if (deselect) deselectSpecies()
         else state.set({ selectedCell: null })
       },
       true,
@@ -185,6 +185,9 @@ loadData()
       state.subscribe(part.update)
       part.update(state.get())
     }
+
+    // The photos load in the background: show the one of the selected species once they are in.
+    data.photosLoaded.then(() => speciesPanel.update(state.get()))
   })
   .catch((err) => {
     console.error(err)

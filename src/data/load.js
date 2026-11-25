@@ -1,7 +1,9 @@
 // Loads the files produced by `npm run data` (public/data/, see data/README.md) and turns them
 // into two simple lists for the views:
 //
-//   data.species[i] = { id, name, family, wingLength, …, cells }    cells: where it occurs
+//   data.species[i] = { id, name, family, wingLength, …, cells, photo }
+//                       cells: where it occurs; photo: Avicommons entry, null until
+//                       data.photosLoaded resolves (and for species without one)
 //   data.cells[c]   = { id, west, south, north, countries, species } species: who lives there
 //
 // `cells` and `species` are numbers (ids): data.cells[id] and data.species[id] give the objects.
@@ -18,6 +20,12 @@ async function fetchOk(file) {
 
 /** Returns { species, cells, world } (see the comment at the top of this file). */
 export async function loadData() {
+  // Photos (Avicommons, CC licensed, see utils/photo.js) are optional and big (1.6 MB), so the
+  // app does not wait for them: they are fetched in the background, see `photosLoaded` below.
+  const photoFile = fetchOk('photos.json')
+    .then((r) => r.json())
+    .catch(() => []) // no file: the app works, only without pictures
+
   // Download the four files in parallel.
   const [speciesFile, cellsFile, rangesBuffer, topology] = await Promise.all([
     fetchOk('species.json').then((r) => r.json()),
@@ -39,6 +47,7 @@ export async function loadData() {
     const s = { id: i }
     for (const key of columnNames) s[key] = speciesFile.columns[key][i]
     s.cells = ranges.subarray(rangeOffsets[i], rangeOffsets[i + 1])
+    s.photo = null // filled in by `photosLoaded`
     species.push(s)
   }
 
@@ -58,15 +67,26 @@ export async function loadData() {
     })
   }
 
-  return {
+  // `photosLoaded` resolves once every species that has a photo got it: one photo per species,
+  // matched by the scientific name (species.name in our data, sciName in photos.json).
+  // `photosReady` tells the views whether that has happened (to tell "loading" from "no photo").
+  const data = {
     species,
     cells,
+    photosReady: false,
+    photosLoaded: null,
     world: {
       land: feature(topology, topology.objects.land),
       // Only borders shared by two countries (coastlines are already drawn by `land`).
       borders: mesh(topology, topology.objects.countries, (a, b) => a !== b),
     },
   }
+  data.photosLoaded = photoFile.then((list) => {
+    const bySciName = new Map(list.map((p) => [p.sciName, p]))
+    for (const s of species) s.photo = bySciName.get(s.name) ?? null
+    data.photosReady = true
+  })
+  return data
 }
 
 /**
