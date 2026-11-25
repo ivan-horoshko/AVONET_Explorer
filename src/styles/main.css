@@ -307,12 +307,6 @@ body.app .topbar-in {
   display: none;
 }
 
-/* The Map view has no species to show: only the Cell tab of the details is available there. */
-.workspace[data-tab='map'] [data-tab='species'],
-.workspace[data-tab='map'] [data-panel='species'] {
-  display: none;
-}
-
 .search {
   position: relative; /* the suggestion list is positioned below the input */
   display: flex;
@@ -506,12 +500,57 @@ body.app .topbar-in {
 }
 
 /* ---------- Groups view ---------- */
+.chart-title {
+  margin: 0;
+  text-align: center;
+  font-size: 17px; /* same style as .map-title in explore.css */
+  min-width: 0; /* lets the title shrink and wrap inside its grid column instead of overflowing */
+  padding: 0 12px;
+  white-space: nowrap; /* one row only; a title too long for the space ends in "…" */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The small-caps prefix sits on the same line, before the trait name (as in the map title). */
+.chart-title span {
+  margin-right: 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The title is measured against the width of the panel, not of the window (container query). */
+.toolbar-box {
+  container-type: inline-size;
+}
+
+/* Group by and Sort by on the left, Log scale on the right, the title centred in the free
+   space between them (same row). */
 .toolbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+}
+
+.toolbar-left,
+.toolbar-right {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 14px;
-  margin-bottom: 8px;
+}
+
+.toolbar-left {
+  flex-wrap: nowrap; /* Group by and Sort by always share one row */
+}
+
+.toolbar-right {
+  justify-content: flex-end;
 }
 
 .toolbar label {
@@ -521,20 +560,57 @@ body.app .topbar-in {
   color: var(--ink-2);
 }
 
+/* Log scale looks and reacts like the dropdowns: same box, same hover (see select:hover). */
+.toolbar label.hint {
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: inherit; /* same text size as the "Group by" and "Sort by" captions */
+}
+
+.toolbar label.hint:hover {
+  background: var(--chip);
+  border-color: var(--muted);
+}
+
+.toolbar label.hint:has(input:focus-visible) {
+  outline: 2px solid var(--a);
+  outline-offset: 1px;
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
-  margin-bottom: 8px;
-  font-size: 12px;
+  justify-content: center;
+  gap: 6px 22px;
+  margin-top: 12px;
+  font-size: 15px;
   color: var(--ink-2);
 }
 
 .legend span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+
+/* Bigger symbols to match the bigger text. */
+.legend svg {
+  width: 18px;
+  height: 18px;
+}
+
+.legend .swatch {
+  width: 18px;
+  height: 18px;
+}
+
+.legend .swatch.dot {
+  width: 12px;
+  height: 12px;
 }
 
 .swatch {
@@ -569,13 +645,13 @@ body.app .topbar-in {
 
 .boxplot text {
   font-family: var(--body);
-  font-size: 12px;
+  font-size: 14px;
   fill: var(--ink-2);
 }
 
 .boxplot .axis text {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   fill: var(--muted);
 }
 
@@ -590,7 +666,7 @@ body.app .topbar-in {
 
 .boxplot .header {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   fill: var(--muted);
 }
 
@@ -608,12 +684,23 @@ body.app .topbar-in {
 
 .boxplot .whisker {
   stroke: var(--ink-2);
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 
 .boxplot .dot {
   fill: var(--dot);
   fill-opacity: 0.55;
+  pointer-events: none; /* the larger .dot-hit circle takes the mouse */
+}
+
+.boxplot .dot.hover {
+  fill-opacity: 1;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.boxplot .dot-hit {
+  fill: transparent;
   cursor: pointer;
 }
 
@@ -627,7 +714,7 @@ body.app .topbar-in {
 /* The median and mean are drawn on top of the box; the mouse passes through them to the box. */
 .boxplot .median {
   stroke: var(--a);
-  stroke-width: 3;
+  stroke-width: 4;
   pointer-events: none;
 }
 

@@ -17,7 +17,7 @@ function cellCoords(cell) {
  * @param {Object} data
  * @param {ReturnType<typeof import('../state.js').createState>} state
  */
-export function createCellPanel(container, data, state) {
+export function createCellPanel(container, data, state, { selectSpecies }) {
   // The histogram drills down: each click on a bar adds its range to the trail, and the last
   // range is the one the axis is zoomed to. Only this panel uses the trail, so it is kept here,
   // not in the shared state. It starts again whenever the values shown change (another cell,
@@ -31,6 +31,12 @@ export function createCellPanel(container, data, state) {
   let current = null // the last state received, to redraw after a click on the histogram
 
   container.addEventListener('click', (e) => {
+    // A species in the list: open it in the Species tab.
+    const link = e.target.closest('button[data-species]')
+    if (link) {
+      selectSpecies(Number(link.dataset.species))
+      return
+    }
     const crumb = e.target.closest('button[data-crumb]')
     if (!crumb) return
     trail = trail.slice(0, Number(crumb.dataset.crumb))
@@ -146,7 +152,8 @@ export function createCellPanel(container, data, state) {
           <button type="button" class="ghost small" id="sort-btn"
             aria-label="Sort order, now ${sortDesc ? 'Z to A' : 'A to Z'}">${sortDesc ? 'Z–A ↑' : 'A–Z ↓'}</button>
         </div>
-        <ul class="sp-list">${inBin.map((sp) => `<li><i>${sp.name}</i></li>`).join('')}</ul>`
+        <ul class="sp-list">${inBin.map((sp) => `<li><button type="button" class="link-button sp-link" data-species="${sp.id}"
+            title="Show ${sp.name} in the Species tab"><i>${sp.name}</i></button><span aria-hidden="true">→</span></li>`).join('')}</ul>`
       listEl.querySelector('#sort-btn').addEventListener('click', () => {
         sortDesc = !sortDesc
         render(s)

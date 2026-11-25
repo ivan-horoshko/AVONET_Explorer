@@ -22,8 +22,6 @@ const workspace = document.querySelector('.workspace')
 const detailTabs = createTabs(document.querySelector('#detail-tabs'))
 createTabs(document.querySelector('#view-tabs'), (name) => {
   workspace.dataset.tab = name
-  // The Map view hides the Species tab of the details (see main.css): go back to Cell.
-  if (name === 'map') detailTabs.select('cell')
 })
 
 loadData()
@@ -43,6 +41,10 @@ loadData()
     function selectSpecies(id) {
       state.set({ selectedSpecies: id })
       detailTabs.select('species')
+    }
+
+    function deselectSpecies() {
+      state.set({ selectedSpecies: null })
     }
 
     // The comparison: add (if not there yet and not full) and remove species.
@@ -103,9 +105,12 @@ loadData()
     // Views and detail panels. Those with an update() are redrawn when the state changes.
     const map = mapView.create(document.querySelector('#map-view'), data, state)
     const compare = compareView.create(document.querySelector('#compare-view'), data)
-    const cellPanel = createCellPanel(document.querySelector('#cell-panel'), data, state)
+    const cellPanel = createCellPanel(document.querySelector('#cell-panel'), data, state, {
+      selectSpecies,
+    })
     const groups = groupView.create(document.querySelector('#group-view'), data, state, {
       selectSpecies,
+      deselectSpecies,
       toggleFilter,
     })
     const speciesPanel = createSpeciesPanel(document.querySelector('#species-panel'), data, {
@@ -133,10 +138,15 @@ loadData()
     document.addEventListener(
       'keydown',
       (e) => {
-        if (e.key !== 'Escape' || state.get().selectedCell == null) return
+        if (e.key !== 'Escape') return
+        const { selectedCell, selectedSpecies } = state.get()
+        // In Groups, Esc deselects the circled species; in Map, it clears the selected cell.
+        const inGroups = workspace.dataset.tab === 'groups'
+        if (inGroups ? selectedSpecies === null : selectedCell == null) return
         if (e.target.closest?.('input, select, textarea')) return
         if (document.querySelector('.popover:not([hidden])')) return
-        state.set({ selectedCell: null })
+        if (inGroups) deselectSpecies()
+        else state.set({ selectedCell: null })
       },
       true,
     )

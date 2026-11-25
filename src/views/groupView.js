@@ -12,33 +12,60 @@ import { showTooltip, hideTooltip } from '../components/tooltip.js'
 import { withUnit } from '../utils/format.js'
 
 const MAX_DOTS = 250 // species drawn as dots per group (all are used for the statistics)
-const margin = { top: 16, right: 70, bottom: 46, left: 170 }
-const rowHeight = 34
+const margin = { top: 20, right: 80, bottom: 56, left: 200 }
+const rowHeight = 48
+const DOT_RADIUS = 3 // drawn size of a species dot
+const HIT_RADIUS = 8 // size of the invisible circle that catches the mouse
 
-export function create(container, data, state, { selectSpecies, toggleFilter }) {
+export function create(container, data, state, { selectSpecies, deselectSpecies, toggleFilter }) {
   container.innerHTML = `
-    <div class="toolbar">
-      <label>Group by <select class="group-select"></select></label>
-      <label>Sort by
-        <select class="sort-select">
-          <option value="mean">Mean</option>
-          <option value="median">Median</option>
-        </select>
-      </label>
-      <label><input type="checkbox" class="log-check" checked /> Log scale</label>
-    </div>
+    <div class="toolbar-box"><div class="toolbar">
+      <div class="toolbar-left">
+        <label>Group by <select class="group-select"></select></label>
+        <label>Sort by
+          <select class="sort-select">
+            <option value="mean">Mean</option>
+            <option value="median">Median</option>
+          </select>
+        </label>
+      </div>
+      <h2 class="chart-title"></h2>
+      <div class="toolbar-right">
+        <span class="help">
+          <button type="button" class="ghost round" id="log-help-btn" aria-label="About this chart and its options" aria-expanded="false" aria-controls="log-help">?</button>
+          <div class="popover wide" id="log-help" role="note" hidden>
+            <p><b>What you see.</b> Does the trait chosen in the sidebar differ between groups of
+            birds? Each row is one group. The box holds the middle 50% of its species, the line
+            inside is the median, the diamond the mean, and the whiskers reach the 5th and 95th
+            percentiles. Each dot is a species. Rows that sit further right have larger values;
+            a wide box means the group varies a lot.</p>
+            <p><b>Group by.</b> Chooses how species are split into rows (for example by family or
+            by trophic niche).</p>
+            <p><b>Sort by.</b> Orders the rows from the highest to the lowest mean or median, so
+            the groups are easy to rank.</p>
+            <p><b>Log scale.</b> Equal distances on the axis mean equal ratios (×2, ×10), so small
+            and large values both stay readable. Untick it for a linear axis, where a few large
+            values can squash the rest.</p>
+            <p><b>Interact.</b> Click a row to filter by that group, click a dot to see the
+            species, and click it again (or press Esc) to deselect.</p>
+          </div>
+        </span>
+        <label><input type="checkbox" class="log-check" checked /> Log scale</label>
+      </div>
+    </div></div>
+    <div class="chart"></div>
     <div class="legend">
-      <span><svg width="12" height="12"><path class="mean" d="M6 0L12 6L6 12L0 6Z" /></svg>Mean</span>
+      <span><svg width="12" height="12" viewBox="0 0 12 12"><path class="mean" d="M6 0L12 6L6 12L0 6Z" /></svg>Mean</span>
       <span><span class="swatch box"></span>Middle 50%, line at median</span>
       <span>Whiskers: 5th–95th percentile</span>
       <span><span class="swatch dot"></span>Species (up to ${MAX_DOTS} per group)</span>
-    </div>
-    <div class="chart"></div>`
+    </div>`
 
   const groupSelect = d3.select(container).select('.group-select')
   const sortSelect = d3.select(container).select('.sort-select')
   const logCheck = d3.select(container).select('.log-check')
   const chart = d3.select(container).select('.chart')
+  const title = d3.select(container).select('.chart-title')
 
   for (const [key, { label }] of Object.entries(GROUPS)) {
     groupSelect.append('option').attr('value', key).text(label)
@@ -46,6 +73,22 @@ export function create(container, data, state, { selectSpecies, toggleFilter }) 
   groupSelect.on('change', draw)
   sortSelect.on('change', draw)
   logCheck.on('change', draw)
+
+  // Help popover next to Log scale: opens with the ? button, closes with Esc or a click elsewhere.
+  const helpBtn = container.querySelector('#log-help-btn')
+  const helpPop = container.querySelector('#log-help')
+  function setHelp(open) {
+    helpPop.hidden = !open
+    helpBtn.setAttribute('aria-expanded', String(open))
+  }
+  helpBtn.addEventListener('click', () => setHelp(helpPop.hidden))
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setHelp(false))
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#log-help-btn, #log-help')) setHelp(false)
+  })
+
+  // The Log scale option is highlighted on hover (see .hint in main.css).
+  d3.select(logCheck.node().parentNode).classed('hint', true)
 
   let current = state.get()
 
@@ -64,6 +107,10 @@ export function create(container, data, state, { selectSpecies, toggleFilter }) 
     chart.selectAll('*').remove()
 
     const groupKey = groupSelect.property('value')
+    // Same pattern as the map title: small caps prefix, then the trait name.
+    title.text(null)
+    title.append('span').text(`Distribution by ${GROUPS[groupKey].label}`)
+    title.append(() => document.createTextNode(` ${traitLabel(current.trait)}`))
     // Apply the sidebar filters, except the one on the field we group by: that one only
     // highlights its group (the others are dimmed), so the groups can still be compared.
     const species = data.species.filter((s) => matchesFilters(s, current.filters, groupKey))
@@ -80,6 +127,7 @@ export function create(container, data, state, { selectSpecies, toggleFilter }) 
       chosenGroup: groupKey in FILTERS ? (current.filters[groupKey] ?? null) : null,
       onGroupClick: groupKey in FILTERS ? (value) => toggleFilter(groupKey, value) : null,
       onDotClick: selectSpecies,
+      onDeselect: deselectSpecies,
     })
   }
 
@@ -118,7 +166,8 @@ export function computeGroups(species, groupKey, traitKey, sortKey) {
 }
 
 function drawBoxPlots(chart, width, groups, options) {
-  const { traitKey, log, selectedSpecies, chosenGroup, onGroupClick, onDotClick } = options
+  const { traitKey, log, selectedSpecies, chosenGroup, onGroupClick, onDotClick, onDeselect } =
+    options
   const { label, unit } = TRAITS[traitKey]
 
   // 1. SVG and inner area (the usual d3 margin convention).
@@ -129,6 +178,11 @@ function drawBoxPlots(chart, width, groups, options) {
     .attr('class', 'boxplot')
     .attr('width', width)
     .attr('height', innerHeight + margin.top + margin.bottom)
+    // A click on the bare SVG (outside the rows) deselects the species. Clicks that bubble up
+    // from a row or a dot have another target, so they are ignored here.
+    .on('click', (event) => {
+      if (event.target === svg.node() && selectedSpecies !== null) onDeselect()
+    })
   const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`)
 
   // 2. Scales. x: trait value -> pixels, wide enough for the whiskers and the dots drawn.
@@ -155,7 +209,7 @@ function drawBoxPlots(chart, width, groups, options) {
     .call(d3.axisBottom(x).tickValues(ticks).tickFormat(shortNumber).tickSize(-innerHeight))
   g.append('text')
     .attr('x', innerWidth / 2)
-    .attr('y', innerHeight + 38)
+    .attr('y', innerHeight + 46)
     .attr('text-anchor', 'middle')
     .text(traitLabel(traitKey) + (log ? ', log scale' : ''))
   g.append('text')
@@ -216,28 +270,16 @@ function drawBoxPlots(chart, width, groups, options) {
     .attr('y1', middle)
     .attr('y2', middle)
 
-  // Species dots (a sample of up to MAX_DOTS). Click → species card.
-  rows
+  // Species dots (a sample of up to MAX_DOTS). They are only drawn here; the mouse is handled
+  // by the larger invisible circles added after the box (see "hit layer" below).
+  const dotsByRow = rows
     .selectAll('.dot')
     .data((d) => d.sample.map((species) => ({ species, group: d.name })))
     .join('circle')
     .attr('class', 'dot')
     .attr('cx', (d) => x(d.species[traitKey]))
     .attr('cy', (d) => dotY(d.species))
-    .attr('r', 2.2)
-    .on('mousemove', (event, d) =>
-      showTooltip(
-        event,
-        `<b><i>${d.species.name}</i></b><br>${d.group}<br>
-         ${label}: ${withUnit(d.species[traitKey], unit)}<br>Click for details`,
-      ),
-    )
-    .on('mouseleave', hideTooltip)
-    .on('click', (event, d) => {
-      event.stopPropagation() // don't also trigger the row's click (filter)
-      hideTooltip()
-      onDotClick(d.species.id)
-    })
+    .attr('r', DOT_RADIUS)
 
   // Box: middle 50% of the species (first to third quartile).
   rows
@@ -268,8 +310,46 @@ function drawBoxPlots(chart, width, groups, options) {
   rows
     .append('path')
     .attr('class', 'mean')
-    .attr('d', d3.symbol(d3.symbolDiamond, 64))
+    .attr('d', d3.symbol(d3.symbolDiamond, 120))
     .attr('transform', (d) => `translate(${x(d.mean)},${middle})`)
+
+  // Hit layer: one transparent circle (HIT_RADIUS) over each dot, drawn above the box so that
+  // dots are easy to hit, also inside the box. Hovering one highlights its dot.
+  const dotNode = new Map() // species id -> its visible dot
+  dotsByRow.each(function (d) {
+    dotNode.set(d.species.id, this)
+  })
+  rows
+    .selectAll('.dot-hit')
+    .data((d) => d.sample.map((species) => ({ species, group: d.name })))
+    .join('circle')
+    .attr('class', 'dot-hit')
+    .attr('cx', (d) => x(d.species[traitKey]))
+    .attr('cy', (d) => dotY(d.species))
+    .attr('r', HIT_RADIUS)
+    .on('mouseenter', (event, d) => {
+      d3.select(dotNode.get(d.species.id)).classed('hover', true).attr('r', DOT_RADIUS + 2).raise()
+    })
+    .on('mousemove', (event, d) =>
+      showTooltip(
+        event,
+        `<b><i>${d.species.name}</i></b><br>${d.group}<br>
+         ${label}: ${withUnit(d.species[traitKey], unit)}<br>${
+           d.species.id === selectedSpecies ? 'Click again to deselect' : 'Click for details'
+         }`,
+      ),
+    )
+    .on('mouseleave', (event, d) => {
+      d3.select(dotNode.get(d.species.id)).classed('hover', false).attr('r', DOT_RADIUS)
+      hideTooltip()
+    })
+    .on('click', (event, d) => {
+      event.stopPropagation() // don't also trigger the row's click (filter)
+      hideTooltip()
+      // Clicking the selected species again deselects it.
+      if (d.species.id === selectedSpecies) onDeselect()
+      else onDotClick(d.species.id)
+    })
 
   // The species selected in Details › Species, circled in its group.
   for (const group of groups) {
@@ -279,7 +359,7 @@ function drawBoxPlots(chart, width, groups, options) {
       .attr('class', 'selected')
       .attr('cx', x(s[traitKey]))
       .attr('cy', y(group.name) + dotY(s))
-      .attr('r', 5)
+      .attr('r', 7)
   }
 }
 
