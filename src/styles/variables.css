@@ -1,0 +1,27 @@
+/* CSS variables (taken from the prototype). Change colours, fonts and sizes here only.
+   Fonts are loaded from Google Fonts in each HTML <head>. */
+:root {
+  color-scheme: light; /* light theme only */
+
+  --bg: #f7f8f6;
+  --surface: #ffffff;
+  --ink: #15201c; /* main text */
+  --ink-2: #4a5650; /* secondary text */
+  --muted: #7c8781;
+  --rule: #dfe4e0; /* borders and lines */
+  --dot: #9aa5a0;
+  --chip: #eef2ef;
+  --box-fill: #e7f0fb;
+
+  /* Accent colours, also used for the compared species (always paired with a label/shape). */
+  --a: #2a78d6;
+  --b: #eb6834;
+  --ab: #1baf7a;
+
+  --display: 'Literata', Georgia, serif;
+  --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --max-width: 1180px;
+  --radius: 10px;
+}

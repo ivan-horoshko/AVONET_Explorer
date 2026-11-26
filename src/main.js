@@ -1,0 +1,213 @@
+// Entry point of the explorer (explore.html): sets up the tabs, loads the data, then creates
+// every part of the page and connects them through the shared state.
+import { loadData } from './data/load.js'
+import { createState, MAX_COMPARED } from './state.js'
+import { createTabs } from './components/tabs.js'
+import { createSearch } from './components/search.js'
+import { createCellPanel } from './panels/cellPanel.js'
+import { createSpeciesPanel } from './panels/speciesPanel.js'
+import { createFilters } from './components/filters.js'
+import { createComparisonList } from './components/comparisonList.js'
+import { TRAITS, traitLabel } from './data/fields.js'
+import { matchesFilters } from './data/filters.js'
+import * as mapView from './views/mapView.js'
+import * as groupView from './views/groupView.js'
+import * as compareView from './views/compareView.js'
+
+const status = document.querySelector('#status')
+
+// The tabs work even while the data is loading. The open view is also written on the workspace
+// (data-tab="map" | "groups" | "compare") so the CSS can show sidebar parts only for some views.
+const workspace = document.querySelector('.workspace')
+const detailTabs = createTabs(document.querySelector('#detail-tabs'))
+createTabs(document.querySelector('#view-tabs'), (name) => {
+  workspace.dataset.tab = name
+})
+
+loadData()
+  .then((data) => {
+    const state = createState({
+      trait: 'handWingIndex', // trait chosen in the sidebar
+      filters: {}, // "Species shown" filters, e.g. { migration: 3 } (see data/filters.js)
+      selectedSpecies: null, // id of the species shown in Details › Species
+      // Species in the comparison, up to MAX_COMPARED: [{ id, slot }]. The slot (0, 1, 2) is the
+      // species' colour; it keeps it until removed.
+      compared: [],
+      compareLayout: savedLayout(), // 'expanded' or 'grid' (sidebar › Layout)
+      selectedCell: null, // id of the map cell clicked in the Map view
+    })
+
+    // Selecting a species (from the search or a dot in Groups) also opens the Species tab.
+    function selectSpecies(id) {
+      state.set({ selectedSpecies: id })
+      detailTabs.select('species')
+    }
+
+    function deselectSpecies() {
+      state.set({ selectedSpecies: null })
+    }
+
+    // The comparison: add (if not there yet and not full) and remove species.
+    function addToComparison(id) {
+      const compared = state.get().compared
+      if (compared.some((c) => c.id === id) || compared.length >= MAX_COMPARED) return
+      const used = compared.map((c) => c.slot)
+      const slot = [0, 1, 2].find((k) => !used.includes(k)) // first free colour
+      state.set({ compared: [...compared, { id, slot }] })
+    }
+    function removeFromComparison(id) {
+      state.set({ compared: state.get().compared.filter((c) => c.id !== id) })
+    }
+
+    // Clicking a group in Groups sets that filter, or removes it if it was already set.
+    function toggleFilter(field, value) {
+      const filters = state.get().filters
+      state.set({ filters: { ...filters, [field]: filters[field] === value ? null : value } })
+    }
+
+    // Status bar: how many species pass the filters.
+    const statusBar = {
+      update(newState) {
+        const total = data.species.length
+        const shown = data.species.filter((s) => matchesFilters(s, newState.filters)).length
+        const n = (x) => x.toLocaleString('en-GB')
+        status.textContent =
+          shown === total ? `All ${n(total)} species` : `${n(shown)} of ${n(total)} species shown`
+        // Number of compared species, on the Compare tab.
+        document.querySelector('#compare-badge').textContent = newState.compared.length
+      },
+    }
+
+    // Sidebar: trait menu and species search.
+    const traitSelect = document.querySelector('#trait-select')
+    for (const key of Object.keys(TRAITS)) traitSelect.add(new Option(traitLabel(key), key))
+    traitSelect.value = state.get().trait
+    traitSelect.addEventListener('change', () => state.set({ trait: traitSelect.value }))
+
+    const filters = createFilters(
+      document.querySelector('#filters'),
+      document.querySelector('#clear-filters'),
+      data,
+      state,
+    )
+
+    createSearch(document.querySelector('#search'), data.species, {
+      onPreview: (species) => selectSpecies(species.id),
+      onAdd: (species) => addToComparison(species.id),
+    })
+    const comparisonList = createComparisonList(
+      document.querySelector('#comparison-list'),
+      document.querySelector('#compared-count'),
+      data,
+      { onShow: selectSpecies, onRemove: removeFromComparison },
+    )
+
+    // Views and detail panels. Those with an update() are redrawn when the state changes.
+    const map = mapView.create(document.querySelector('#map-view'), data, state)
+    const compare = compareView.create(document.querySelector('#compare-view'), data)
+    const cellPanel = createCellPanel(document.querySelector('#cell-panel'), data, state, {
+      selectSpecies,
+    })
+    const groups = groupView.create(document.querySelector('#group-view'), data, state, {
+      selectSpecies,
+      deselectSpecies,
+      toggleFilter,
+    })
+    const speciesPanel = createSpeciesPanel(document.querySelector('#species-panel'), data, {
+      onAdd: addToComparison,
+    })
+
+    // Show/hide the sidebar and the details panel (both shown by default).
+    const workspace = document.querySelector('.workspace')
+    for (const [id, cls, name] of [
+      ['#sidebar-toggle', 'sidebar-hidden', 'sidebar'],
+      ['#details-toggle', 'details-hidden', 'details'],
+    ]) {
+      const toggle = document.querySelector(id)
+      toggle.addEventListener('click', () => {
+        const hidden = workspace.classList.toggle(cls)
+        toggle.setAttribute('aria-expanded', !hidden)
+        const label = `${hidden ? 'Show' : 'Hide'} ${name}`
+        toggle.setAttribute('aria-label', label)
+        toggle.title = label
+      })
+    }
+
+    // Esc clears the selected cell, unless a menu or text field is being used or a help popover
+    // is open (Esc closes that first). Capture phase: runs before the popovers close themselves.
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape') return
+        const { selectedCell, selectedSpecies } = state.get()
+        // In Groups, Esc first deselects the circled species; otherwise it clears the cell.
+        const deselect = workspace.dataset.tab === 'groups' && selectedSpecies !== null
+        if (!deselect && selectedCell == null) return
+        if (e.target.closest?.('input, select, textarea')) return
+        if (document.querySelector('.popover:not([hidden])')) return
+        if (deselect) deselectSpecies()
+        else state.set({ selectedCell: null })
+      },
+      true,
+    )
+
+    // Sidebar › Layout (Compare tab): Expanded or Grid.
+    const layoutHint = document.querySelector('#layout-hint')
+    const layoutButtons = document.querySelectorAll('#compare-layout button')
+    for (const button of layoutButtons) {
+      button.addEventListener('click', () => state.set({ compareLayout: button.dataset.layout }))
+    }
+    const layoutSwitch = {
+      update(newState) {
+        for (const button of layoutButtons) {
+          button.setAttribute('aria-pressed', button.dataset.layout === newState.compareLayout)
+        }
+        layoutHint.textContent =
+          newState.compareLayout === 'grid'
+            ? 'Star plot and map side by side, table below.'
+            : 'One row each: map, star plot, table.'
+        saveLayout(newState.compareLayout)
+      },
+    }
+
+    const parts = [
+      filters,
+      statusBar,
+      comparisonList,
+      layoutSwitch,
+      groups,
+      compare,
+      speciesPanel,
+      map,
+      cellPanel,
+    ]
+    for (const part of parts) {
+      state.subscribe(part.update)
+      part.update(state.get())
+    }
+
+    // The photos load in the background: show the one of the selected species once they are in.
+    data.photosLoaded.then(() => speciesPanel.update(state.get()))
+  })
+  .catch((err) => {
+    console.error(err)
+    status.textContent = `Could not load the data: ${err.message}`
+  })
+
+// The Compare layout is remembered in this browser (localStorage). Reading or writing it can fail
+// (e.g. private windows), so the page then simply uses the default.
+function savedLayout() {
+  try {
+    return localStorage.getItem('avonet-compare-layout') === 'grid' ? 'grid' : 'expanded'
+  } catch {
+    return 'expanded'
+  }
+}
+
+function saveLayout(layout) {
+  try {
+    localStorage.setItem('avonet-compare-layout', layout)
+  } catch {
+    // ignore: the layout is just not remembered
+  }
+}

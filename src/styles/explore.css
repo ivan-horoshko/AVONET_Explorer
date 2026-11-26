@@ -1,0 +1,663 @@
+/* Explore page: three-column layout (filters | views | details). */
+.explore {
+  min-height: calc(100vh - 53px);
+}
+
+.loading {
+  padding: 32px 16px;
+  color: var(--ink-2);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 400px;
+  min-height: calc(100vh - 53px);
+  background: var(--surface);
+}
+
+.layout[hidden] {
+  display: none;
+}
+
+.sidebar,
+.side-panel {
+  padding: 16px 14px;
+  background: var(--surface);
+}
+
+.sidebar {
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.side-panel {
+  border-left: 1px solid var(--rule);
+  padding: 0;
+}
+
+.sidebar select {
+  width: 100%;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 14px 0 8px;
+}
+
+.sidebar .eyebrow:first-child {
+  margin-top: 4px;
+}
+
+.field {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 10px 0 4px;
+}
+
+select {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+/* Menus react like the buttons: highlighted on hover, outlined on keyboard focus. */
+select {
+  cursor: pointer;
+}
+
+select:hover:not(:disabled) {
+  background: var(--chip);
+  border-color: var(--muted);
+}
+
+select:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 1px;
+}
+
+.sidebar .ghost {
+  margin-top: 18px;
+}
+
+/* One help button next to "Species shown"; its popover covers the width of the section. */
+#filters-section {
+  position: relative;
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar .ghost.round.small {
+  margin-top: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 12px;
+}
+
+#filters-help {
+  left: 0;
+  right: 0;
+  top: 30px;
+  width: auto;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+#filters-help p {
+  margin: 0 0 8px;
+}
+
+#filters-help p:last-child {
+  margin: 0;
+}
+
+/* Species filters: dropdowns take 75% of the sidebar, with room under each label. */
+#filters .field {
+  display: grid; /* label above its dropdown */
+  gap: 9px;
+}
+
+#filters select {
+  width: 75%;
+}
+
+.sidebar .side-group {
+  width: 100%;
+}
+
+/* Compact version, for buttons next to a heading. */
+.sidebar .ghost.small {
+  margin-top: 0;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+
+/* Secondary buttons look like the dropdowns: same surface, border, radius and font. */
+.ghost {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--chip);
+  border-color: var(--muted);
+}
+
+.ghost:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 1px;
+}
+
+.ghost:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tabs button {
+  font: inherit;
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-2);
+  padding: 14px 12px 12px;
+  cursor: pointer;
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--a);
+}
+
+.badge {
+  display: inline-block;
+  min-width: 20px;
+  text-align: center;
+  font-size: 12px;
+  background: var(--chip);
+  border-radius: 10px;
+  padding: 0 6px;
+}
+
+/* ---------- Map ---------- */
+.center {
+  background: var(--bg);
+  min-width: 0;
+}
+
+.center .tabs {
+  background: var(--surface);
+}
+
+.view {
+  padding: 12px 16px 16px;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.btn-group {
+  display: inline-flex;
+}
+
+.btn-group .ghost {
+  border-radius: 0;
+  padding: 8px 12px;
+}
+
+.btn-group .ghost + .ghost {
+  margin-left: -1px; /* neighbours share one border */
+}
+
+.btn-group .ghost:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.btn-group .ghost:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.btn-group .ghost:hover,
+.btn-group .ghost:focus-visible {
+  position: relative; /* draw the highlighted border above its neighbours */
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+.help {
+  position: relative;
+}
+
+.ghost.round {
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.popover {
+  position: absolute;
+  right: 0;
+  top: 34px;
+  z-index: 5;
+  width: 290px;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+}
+
+/* Longer help text (Groups view): wider, one short paragraph per topic. */
+.popover.wide {
+  width: 380px;
+  max-width: 90vw;
+  max-height: 70vh;
+  overflow-y: auto;
+  line-height: 1.45;
+  font-weight: 400;
+  text-align: left;
+}
+
+.popover.wide p {
+  margin: 0 0 8px;
+}
+
+.popover.wide p:last-child {
+  margin-bottom: 0;
+}
+
+#map-view:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#map-view > .map-toolbar,
+#map-view > .map-legend {
+  flex: none;
+}
+
+.map-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-title span {
+  margin-right: 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.map-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.map-box {
+  flex: none;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.map-box canvas {
+  display: block;
+  cursor: grab;
+}
+
+.map-box canvas:active {
+  cursor: grabbing;
+}
+
+.map-legend {
+  margin-top: 14px;
+  max-width: 460px;
+}
+
+.map-legend .legend-title {
+  font-size: 13px;
+  margin: 0 0 6px;
+  color: var(--ink-2);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  height: 12px;
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+
+.ticks span:first-child {
+  text-align: left;
+}
+
+/* ---------- Right panel ---------- */
+.tabs.small {
+  padding: 0 14px;
+}
+
+.panel-body {
+  padding: 14px;
+}
+
+.panel-body h2 {
+  font-size: 22px;
+  margin: 0 0 10px;
+}
+
+.panel-body .eyebrow {
+  margin: 0 0 6px;
+}
+
+.stats {
+  display: flex;
+  gap: 28px;
+  margin: 10px 0 14px;
+}
+
+.stats dt {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.chart-label {
+  font-size: 13px;
+  margin: 8px 0 2px;
+}
+
+.crumbs .sep {
+  color: var(--muted);
+}
+
+.crumbs-eyebrow .link-button,
+.crumbs .link-button {
+  letter-spacing: inherit;
+  text-transform: inherit;
+  font-size: inherit;
+  text-decoration: none;
+}
+
+.crumbs [aria-current] {
+  font-weight: 600;
+}
+
+.note {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin: 8px 0;
+}
+
+#hist svg {
+  width: 100%;
+  height: auto;
+}
+
+#hist .bar {
+  fill: #4152cc;
+  cursor: pointer;
+}
+
+#hist .bar.selected {
+  fill: #4152cc;
+}
+
+/* The other bars: no fill, a dashed black outline over a white one (black and white dashes).
+   pointer-events: all keeps the empty inside clickable, so another bar can be selected. */
+#hist .bar.dim {
+  fill: none;
+  stroke: #111;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  pointer-events: all;
+}
+
+#hist .bar-halo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+}
+
+/* The label and the sort button share one height and font size. */
+.list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.list-head .chart-label,
+.list-head .ghost {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.list-head .ghost {
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+#hist .axis text {
+  font-family: var(--mono);
+  font-size: 13px;
+  fill: var(--ink-2);
+}
+
+#hist .grid line {
+  stroke: var(--rule);
+}
+
+#hist .axis-title {
+  font-size: 13px; /* same as the breadcrumb (.chart-label) and the axis labels */
+  fill: var(--ink-2);
+}
+
+.sp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sp-list .sp-link {
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.sp-list .sp-link:hover {
+  text-decoration: underline;
+}
+
+.sp-list li > span[aria-hidden] {
+  color: var(--muted);
+}
+
+.sp-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+}
+
+.sp-val {
+  font-family: var(--mono);
+  color: var(--ink-2);
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar,
+  .side-panel {
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+}
+
+.swatches i {
+  display: block;
+}
+
+.no-data {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.no-data i {
+  width: 14px;
+  height: 12px;
+}
+
+/* Species photo and its credit line (Details › Species). */
+.photo {
+  --photo-height: 220px; /* photo and placeholder share it, so the panel does not jump */
+  margin: 0 0 12px;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: var(--photo-height);
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--chip);
+}
+
+.photo figcaption {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.photo figcaption a {
+  color: inherit;
+}
+
+/* Placeholder for a species without a photo (same size as the photo). */
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--photo-height);
+  border: 1px dashed var(--rule);
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.photo-placeholder.loading svg {
+  animation: photo-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes photo-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-placeholder.loading svg {
+    animation: none;
+  }
+}

@@ -1,6 +1,88 @@
 # AVONET_Explorer
+
 Visualization Assignment
 
 Made by:
+
 - Gonçalo Silva 115950
 - Ivan Horoshko 120603
+
+## How to run
+
+Requirements: [Node.js](https://nodejs.org) 22 or newer (includes npm).
+
+```sh
+git clone git@github.com:ivan-horoshko/AVONET_Explorer.git
+cd AVONET_Explorer
+npm install      # install the dependencies
+npm run dev      # start the development server
+```
+
+Then open the address printed in the terminal (usually <http://localhost:5173>).
+
+The converted data in `public/data/` is already in the repository, so the original data files are
+not needed to run the site.
+
+### Other commands
+
+| Command           | What it does                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| `npm run build`   | Builds the site into `dist/` (static files, can be hosted anywhere)                    |
+| `npm run preview` | Serves the built `dist/` locally, to check the build                                   |
+| `npm run data`    | Rebuilds `public/data/` from the original files (see [data/README.md](data/README.md)) |
+| `npm run lint`    | Checks the code with ESLint                                                            |
+| `npm run format`  | Formats the code with Prettier                                                         |
+
+## Project structure
+
+```
+AVONET_Explorer/
+├── index.html               # Home page
+├── explore.html             # Explorer page (the visualizations)
+├── about.html               # About page (data source, methods, credits)
+├── package.json             # npm scripts and dependencies
+├── vite.config.js           # Vite build config (three pages, relative paths)
+├── eslint.config.js         # Linting rules
+├── .prettierrc              # Code formatting rules
+├── data/
+│   ├── AVONET1_BirdLife.csv # Main AVONET table (one row per species)
+│   ├── README.md            # Data source and how to get the raw files
+│   └── raw/                 # Large files from ELEData.zip (not in git)
+├── scripts/
+│   └── prepare-data.js      # Converts data/ into compact files in public/data/
+├── public/
+│   └── data/                # Converted data loaded by the browser
+└── src/
+    ├── main.js              # Entry point of the explorer: creates the parts and connects them
+    ├── state.js             # State shared between the parts (e.g. the selected species)
+    ├── data/
+    │   ├── load.js          # Loads the files in public/data/
+    │   └── fields.js        # Labels and units of the species fields
+    ├── components/
+    │   ├── tabs.js          # Tab switching (views and details)
+    │   ├── search.js        # Species search with suggestions and "+" (add to comparison)
+    │   ├── filters.js       # Sidebar › Species shown (Migration, Lifestyle, Diet)
+    │   ├── comparisonList.js # Sidebar › Comparison (species compared, remove)
+    │   ├── rangeMap.js      # Compare › range map (zoom, pan, hover a cell)
+    │   └── tooltip.js       # Tooltip shared by the views
+    ├── panels/
+    │   ├── cellPanel.js     # Details › Cell
+    │   └── speciesPanel.js  # Details › Species (card of the selected species)
+    ├── views/
+    │   ├── mapView.js       # Map tab (trait across the world)
+    │   ├── groupView.js     # Groups tab (trait across groups)
+    │   └── compareView.js   # Compare tab (species comparison)
+    ├── utils/
+    │   └── format.js        # Number and unit formatting
+    └── styles/
+        ├── variables.css    # Colours, fonts and sizes
+        └── main.css         # Page and component styles
+```
+
+## External code and libraries
+
+- [d3.js](https://d3js.org) v7: scales, axes, statistics and drawing.
+- [topojson-client](https://github.com/topojson/topojson-client) and
+  [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth): map outlines.
+- Box plots (`src/views/groupView.js`) adapted from the D3 Graph Gallery,
+  [Boxplot with individual points](https://d3-graph-gallery.com/graph/boxplot_show_individual_points.html).

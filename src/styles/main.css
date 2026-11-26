@@ -1,0 +1,1129 @@
+/* Site-wide styles. Colours, fonts and sizes come from variables.css. */
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--a);
+}
+
+h1 {
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.1;
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 2px;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+.topbar-in {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+}
+
+.brand {
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: 18px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.nav a {
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.nav a:hover,
+.nav a[aria-current='page'] {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.nav a[aria-current='page'] {
+  font-weight: 700;
+}
+
+/* ---------- Home and About ---------- */
+.wrap {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+.hero {
+  display: grid;
+  gap: 16px;
+  padding-block: 24px 36px;
+  max-width: 780px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-block;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--surface);
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  text-decoration: none;
+}
+
+.btn.secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  font-weight: 400;
+}
+
+/* ---------- Explore: workspace layout ---------- */
+/* The explorer fills the window: top bar, then the workspace below it. */
+body.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+body.app .topbar-in {
+  max-width: none;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 360px; /* sidebar | views | details */
+  grid-template-rows: minmax(0, 1fr) 32px; /* content | status bar */
+}
+
+.workspace.sidebar-hidden {
+  grid-template-columns: 44px minmax(0, 1fr) 360px;
+}
+
+/* Collapsed: only the toggle button stays visible in a narrow strip. */
+.workspace.sidebar-hidden .sidebar > :not(.sidebar-toggle),
+.workspace.details-hidden .details > :not(.sidebar-toggle) {
+  display: none;
+}
+
+.workspace.details-hidden {
+  grid-template-columns: 280px minmax(0, 1fr) 44px;
+}
+
+.workspace.sidebar-hidden.details-hidden {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+
+.details {
+  position: relative;
+}
+
+/* Details toggle on the left edge; leave room for it before the tabs. */
+.details .sidebar-toggle {
+  right: auto;
+  left: 10px;
+}
+
+.details .tabs {
+  padding-left: 46px;
+}
+
+.sidebar-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  font: inherit;
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+  color: var(--ink);
+  background: var(--rule);
+}
+
+.sidebar {
+  position: relative;
+  background: var(--surface);
+  border-right: 1px solid var(--rule);
+  overflow: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.views,
+.details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.details {
+  background: var(--surface);
+  border-left: 1px solid var(--rule);
+}
+
+.tab-panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px;
+}
+
+.status-bar {
+  grid-column: 1 / -1; /* spans all three columns */
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+/* ---------- Sidebar ---------- */
+.side-group {
+  display: grid;
+  gap: 7px;
+}
+
+.side-label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hint,
+.note {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+.tabs button {
+  font: inherit;
+  background: transparent;
+  color: var(--ink-2);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px; /* the selected underline covers the bar's border */
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--a);
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ---------- Species search ---------- */
+/* Sidebar parts depend on the open view: Trait and Species shown for Map and Groups,
+   Find a species for Compare. */
+.workspace:not([data-tab='compare']) .compare-only,
+.workspace[data-tab='compare'] .overview-only {
+  display: none;
+}
+
+.search {
+  position: relative; /* the suggestion list is positioned below the input */
+  display: flex;
+  gap: 6px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+
+.add-button {
+  flex: none;
+  width: 32px;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+.suggestions li {
+  display: grid;
+  padding: 6px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.suggestions li small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.suggestions li[aria-selected='true'],
+.suggestions li:hover {
+  background: var(--chip);
+}
+
+.suggestions li.none {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* ---------- Species card (Details › Species) ---------- */
+.kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.species-name {
+  margin: 2px 0 8px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.tags span {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: var(--ink-2);
+}
+
+.range {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+}
+
+.trait-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.trait-table th,
+.trait-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.trait-table td:last-child,
+.trait-table th:last-child {
+  text-align: right;
+}
+
+.trait-table th {
+  color: var(--ink-2);
+}
+
+/* ---------- Tooltip ---------- */
+.tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  pointer-events: none;
+  max-width: 260px;
+  padding: 6px 9px;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.trait-table tr.current td {
+  font-weight: 700;
+}
+
+/* ---------- Menus (sidebar and toolbars) ---------- */
+.sidebar select,
+.toolbar select {
+  font: inherit;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+
+.sidebar select {
+  width: 100%;
+}
+
+/* A filter that is set gets a blue outline. */
+.sidebar select.active {
+  border-color: var(--a);
+  box-shadow: 0 0 0 1px var(--a);
+}
+
+.side-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.field {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.link-button {
+  font: inherit;
+  font-size: 12px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--a);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Groups view ---------- */
+.chart-title {
+  margin: 0;
+  text-align: center;
+  font-size: 17px; /* same style as .map-title in explore.css */
+  min-width: 0; /* lets the title shrink and wrap inside its grid column instead of overflowing */
+  padding: 0 12px;
+  white-space: nowrap; /* one row only; a title too long for the space ends in "…" */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The small-caps prefix sits on the same line, before the trait name (as in the map title). */
+.chart-title span {
+  margin-right: 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Group by and Sort by on the left, Log scale on the right, the title centred in the free
+   space between them (same row). */
+.toolbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.toolbar-left {
+  flex-wrap: nowrap; /* Group by and Sort by always share one row */
+}
+
+.toolbar-right {
+  justify-content: flex-end;
+}
+
+.toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+
+/* Log scale looks and reacts like the dropdowns: same box, same hover (see select:hover). */
+.toolbar label.log-option {
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: inherit; /* same text size as the "Group by" and "Sort by" captions */
+}
+
+.toolbar label.log-option:hover {
+  background: var(--chip);
+  border-color: var(--muted);
+}
+
+.toolbar label.log-option:has(input:focus-visible) {
+  outline: 2px solid var(--a);
+  outline-offset: 1px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 22px;
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Bigger symbols to match the bigger text. */
+.legend svg {
+  width: 18px;
+  height: 18px;
+}
+
+.legend .swatch {
+  width: 18px;
+  height: 18px;
+}
+
+.legend .swatch.dot {
+  width: 12px;
+  height: 12px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.swatch.box {
+  background: var(--box-fill);
+  border: 1.5px solid var(--a);
+}
+
+.swatch.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.chart {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.boxplot {
+  display: block;
+}
+
+.boxplot text {
+  font-family: var(--body);
+  font-size: 14px;
+  fill: var(--ink-2);
+}
+
+.boxplot .axis text {
+  font-family: var(--mono);
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.boxplot .axis line {
+  stroke: var(--rule);
+  stroke-dasharray: 2 3;
+}
+
+.boxplot .axis .domain {
+  stroke: var(--rule);
+}
+
+.boxplot .header {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.boxplot .count {
+  font-family: var(--mono);
+}
+
+.boxplot .group-name {
+  fill: var(--ink);
+}
+
+.boxplot .group-name.chosen {
+  font-weight: 700;
+}
+
+.boxplot .whisker {
+  stroke: var(--ink-2);
+  stroke-width: 2;
+}
+
+.boxplot .dot {
+  fill: var(--dot);
+  fill-opacity: 0.55;
+  pointer-events: none; /* the larger .dot-hit circle takes the mouse */
+}
+
+.boxplot .dot.hover {
+  fill-opacity: 1;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.boxplot .dot-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.boxplot .box {
+  fill: var(--box-fill);
+  fill-opacity: 0.75;
+  stroke: var(--a);
+  stroke-width: 1.5;
+}
+
+/* The median and mean are drawn on top of the box; the mouse passes through them to the box. */
+.boxplot .median {
+  stroke: var(--a);
+  stroke-width: 4;
+  pointer-events: none;
+}
+
+.mean {
+  fill: var(--b);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.boxplot .selected {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+/* Rows that can be clicked to filter, and groups that are not the chosen filter. */
+.boxplot .row-bg {
+  fill: transparent;
+}
+
+.boxplot .row.clickable {
+  cursor: pointer;
+}
+
+.boxplot .row.clickable:hover .row-bg {
+  fill: var(--chip);
+}
+
+.boxplot .row.dimmed {
+  opacity: 0.4;
+}
+
+/* ---------- Comparison (sidebar, Species card, Compare tab badge) ---------- */
+.btn.small {
+  font-size: 12.5px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  background: var(--chip);
+  color: var(--ink-2);
+  cursor: default;
+}
+
+.side-head .count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.compared-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compared-item button {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.compared-item .name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-style: italic;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compared-item .name:hover {
+  text-decoration: underline;
+}
+
+.compared-item .remove {
+  font-size: 15px;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+/* The .badge itself is styled in explore.css. */
+#compare-badge {
+  margin-left: 4px;
+}
+
+/* ---------- Sidebar › Layout (Expanded / Grid) ---------- */
+.segmented {
+  display: flex;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.segmented button {
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 0;
+  padding: 5px 6px;
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--rule);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* ---------- Compare view ---------- */
+.compare-host {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 12px 16px 16px;
+}
+
+.subhead {
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Expanded: map, star plot and table one per row. Grid: star plot | map, then the table. */
+.compare-views {
+  display: grid;
+  gap: 18px;
+  grid-template-areas: 'map' 'star' 'table';
+}
+
+.compare-views[data-layout='grid'] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'star map' 'table table';
+  align-items: start;
+}
+
+.compare-ranges {
+  grid-area: map;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.compare-star {
+  grid-area: star;
+}
+
+.compare-table {
+  grid-area: table;
+  overflow-x: auto;
+}
+
+.compare-views > .note {
+  grid-column: 1 / -1;
+}
+
+/* Star plot */
+.star {
+  display: block;
+  width: 100%;
+}
+
+.compare-views[data-layout='expanded'] .star {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.star .ring,
+.star .spoke {
+  fill: none;
+  stroke: var(--rule);
+}
+
+.star .ring-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+.star .spoke-label {
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+
+.star .shape {
+  fill-opacity: 0.12;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.star .point {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+/* Values table */
+.compare-values {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-values th,
+.compare-values td {
+  text-align: right;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.compare-values th:first-child,
+.compare-values td:first-child {
+  text-align: left;
+}
+
+.compare-values th {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.compare-values .swatch {
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.compare-values td.percentile {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.compare-values td.fact {
+  white-space: normal;
+}
+
+.compare-values tr.facts-start td {
+  border-top: 2px solid var(--rule);
+  padding-top: 8px;
+}
+
+/* Range map: header, canvas, "hold Ctrl" overlay and legend */
+.map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.map-head .subhead {
+  margin: 0;
+}
+
+.map-head .hint {
+  flex: 1;
+  text-align: right;
+}
+
+.compare-views[data-layout='grid'] .map-head .hint {
+  flex-basis: 100%;
+  text-align: left;
+}
+
+.zoom-buttons {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.zoom-buttons button {
+  font: inherit;
+  font-size: 12.5px;
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 0;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.zoom-buttons button + button {
+  border-left: 1px solid var(--rule);
+}
+
+.zoom-buttons button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.range-wrap {
+  position: relative; /* the zoom hint is placed over the canvas */
+}
+
+.range-wrap canvas {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.range-wrap canvas:active {
+  cursor: grabbing;
+}
+
+.zoom-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(21 32 28 / 0.45);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.zoom-hint.show {
+  opacity: 1;
+}
+
+.zoom-hint kbd {
+  font-family: var(--mono);
+  background: rgb(255 255 255 / 0.2);
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 4px;
+  padding: 0 5px;
+  margin: 0 4px;
+}
+
+.range-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 4px 24px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.legend-column {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+}
+
+.legend-title {
+  margin-bottom: 2px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 5px;
+  padding: 3px 6px;
+  margin: 0 -6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.legend-row:hover,
+.legend-row:focus-visible {
+  background: var(--chip);
+  outline: none;
+}
+
+.legend-row.on {
+  background: var(--box-fill);
+  box-shadow: inset 0 0 0 1px var(--a);
+}
+
+.legend-row.none {
+  cursor: default;
+  color: var(--muted);
+}
+
+.legend-row.none:hover {
+  background: none;
+}
+
+.legend-row.none .swatch {
+  opacity: 0.35;
+}
+
+.legend-row b {
+  color: var(--ink);
+}
+
+.legend-row .swatch {
+  flex: none;
+}
