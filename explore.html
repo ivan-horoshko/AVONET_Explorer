@@ -27,7 +27,7 @@
       </div>
     </header>
 
-    <!-- Workspace: sidebar | views | details, with a status bar at the bottom -->
+    <!-- Workspace: sidebar | views | details -->
     <main class="workspace" data-tab="map">
       <aside class="sidebar" id="sidebar" aria-label="Query">
         <button
@@ -59,6 +59,7 @@
           </div>
           <div class="popover" id="filters-help" role="note" hidden></div>
           <div id="filters" class="side-group"></div>
+          <p class="filter-count" id="filter-count" role="status"></p>
         </section>
         <!-- Only shown in the Compare view; the sections above are hidden there (see main.css) -->
         <section class="side-group compare-only">
@@ -91,7 +92,7 @@
             Compare <span class="badge" id="compare-badge">0</span>
           </button>
         </div>
-        <div class="tab-panel" data-panel="map" id="map-view"></div>
+        <div class="tab-panel" data-panel="map" id="map-view"><p class="note">Loading data…</p></div>
         <div class="tab-panel" data-panel="groups" id="group-view" hidden></div>
         <div class="tab-panel" data-panel="compare" id="compare-view" hidden></div>
       </section>
@@ -119,7 +120,6 @@
         <div class="tab-panel" data-panel="species" id="species-panel" hidden></div>
       </aside>
 
-      <footer class="status-bar"><span id="status" role="status">Loading data…</span></footer>
     </main>
   </body>
 </html>

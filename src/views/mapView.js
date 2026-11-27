@@ -58,13 +58,14 @@ export function create(container, data, state) {
             .join('')}
         </select>
       </label>
-      <span class="hint">Scroll to zoom · drag to move · click a cell</span>
+      <span class="hint">Scroll to zoom · drag to move · click a cell, Esc to deselect it</span>
       <span class="help">
         <button type="button" class="ghost round" id="help-btn" aria-expanded="false" aria-controls="help-pop">?</button>
         <div class="popover" id="help-pop" role="note" hidden>
           Each square is a 1° cell of the world. Its colour is the average of the chosen trait over the
           species living there (after the filters on the left). Click a cell to see its species and
-          trait distribution; click a histogram bar to zoom into its range.
+          trait distribution; click a histogram bar to zoom into its range. Press Esc (or
+          “All species” in the Cell tab) to deselect the cell.
         </div>
       </span>
     </div>
