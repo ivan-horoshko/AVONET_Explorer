@@ -27,6 +27,48 @@ export const GROUPS = {
   migration: { label: 'Migration', names: MIGRATION },
 }
 
+// One-sentence meaning of each category, shown when hovering the tags of the species card.
+// Based on the definitions in the AVONET paper (Tobias et al. 2022, Ecology Letters).
+export const DESCRIPTIONS = {
+  trophicNiche: {
+    Frugivore: 'At least 60% of its food is fruit.',
+    Granivore: 'At least 60% of its food is seeds.',
+    Nectarivore: 'At least 60% of its food is nectar.',
+    'Herbivore terrestrial': 'At least 60% of its food is plants on land (leaves, buds, …).',
+    'Herbivore aquatic': 'At least 60% of its food is plants in water (algae, water plants).',
+    Invertivore: 'At least 60% of its food is invertebrates (insects, spiders, worms, …).',
+    Vertivore: 'At least 60% of its food is land vertebrates (mammals, birds, reptiles, …).',
+    'Aquatic predator': 'At least 60% of its food is animals caught in water (fish, …).',
+    Scavenger: 'At least 60% of its food is carrion or refuse.',
+    Omnivore: 'No single food source makes up 60% of its diet.',
+  },
+  primaryLifestyle: {
+    Aerial: 'Spends much of its time flying and feeds on the wing.',
+    Terrestrial: 'Spends most of its time on the ground.',
+    Insessorial: 'Spends most of its time perched in trees, bushes or other vegetation.',
+    Aquatic: 'Spends most of its time swimming or in water.',
+    Generalist: 'No single lifestyle dominates.',
+  },
+  migration: {
+    Sedentary: 'Does not migrate.',
+    'Partial migrant': 'Only part of the population migrates.',
+    Migratory: 'Most or all of the population migrates.',
+  },
+  habitat: {
+    Forest: 'Mainly lives in forest (closed tree cover).',
+    Woodland: 'Mainly lives in open woodland (scattered trees).',
+    Shrubland: 'Mainly lives in shrubland and scrub.',
+    Grassland: 'Mainly lives in grassland, savanna or steppe.',
+    Desert: 'Mainly lives in desert or other very dry, open land.',
+    Rock: 'Mainly lives on cliffs, rocky areas or bare mountains.',
+    Wetland: 'Mainly lives in marshes, swamps or lake shores.',
+    Riverine: 'Mainly lives along rivers and streams.',
+    Coastal: 'Mainly lives on coasts: beaches, mudflats, mangroves.',
+    Marine: 'Mainly lives at sea, coming ashore mostly to breed.',
+    'Human Modified': 'Mainly lives in places shaped by people: farmland, gardens, towns.',
+  },
+}
+
 /** Display name of a group value, e.g. groupName('migration', 3) → 'Migratory'. */
 export function groupName(groupKey, value) {
   return GROUPS[groupKey].names?.[value] ?? String(value)

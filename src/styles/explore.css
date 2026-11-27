@@ -228,7 +228,18 @@ select:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
+}
+
+/* Same size as the controls of the Groups view (.toolbar select in main.css). */
+.map-toolbar select,
+.map-toolbar .btn-group .ghost {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+
+.map-toolbar .hint {
+  margin-left: auto; /* hint and help on the right */
 }
 
 .btn-group {
@@ -322,31 +333,12 @@ select:focus-visible {
   overflow: hidden;
 }
 
+#map-view > .view-title,
 #map-view > .map-toolbar,
 #map-view > .map-legend {
   flex: none;
 }
 
-.map-title {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  text-align: center;
-  font-size: 17px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.map-title span {
-  margin-right: 8px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 
 .map-stage {
   flex: 1;
@@ -374,13 +366,13 @@ select:focus-visible {
 }
 
 .map-legend {
-  margin-top: 14px;
+  margin-top: 8px;
   max-width: 460px;
 }
 
 .map-legend .legend-title {
   font-size: 13px;
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--ink-2);
 }
 
@@ -474,20 +466,25 @@ select:focus-visible {
   height: auto;
 }
 
+/* Neutral bars, like the dots of the Groups view; the hovered and the selected bar are darker. */
 #hist .bar {
-  fill: #4152cc;
+  fill: var(--dot);
   cursor: pointer;
 }
 
+#hist .bar:hover {
+  fill: var(--ink-2);
+}
+
 #hist .bar.selected {
-  fill: #4152cc;
+  fill: var(--ink);
 }
 
 /* The other bars: no fill, a dashed black outline over a white one (black and white dashes).
    pointer-events: all keeps the empty inside clickable, so another bar can be selected. */
 #hist .bar.dim {
   fill: none;
-  stroke: #111;
+  stroke: var(--ink);
   stroke-width: 1;
   stroke-dasharray: 4 3;
   pointer-events: all;
@@ -619,6 +616,16 @@ select:focus-visible {
   background: var(--chip);
 }
 
+/* The photo is a button: clicking it shows it bigger (.photo-dialog). */
+.photo-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
 .photo figcaption {
   margin-top: 4px;
   font-size: 11px;
@@ -660,4 +667,55 @@ select:focus-visible {
   .photo-placeholder.loading svg {
     animation: none;
   }
+}
+
+/* Enlarged photo (Species tab › click the photo), centred over the dimmed page. */
+.photo-dialog {
+  max-width: min(92vw, 960px);
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+}
+
+.photo-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.photo-dialog figure {
+  margin: 0;
+}
+
+.photo-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+.photo-dialog figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.photo-dialog figcaption a {
+  color: inherit;
+}
+
+.photo-dialog .close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.85);
+  cursor: pointer;
 }

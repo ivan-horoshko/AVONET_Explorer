@@ -157,7 +157,7 @@ export function drawHistogram(
   const barW = (b) => Math.max(0, x(b.x1) - x(b.x0) - 2 * gap)
 
   // With a bar selected, the others lose their fill and get a black outline with a white
-  // halo (drawn first, underneath); the selected bar stays blue.
+  // halo (drawn first, underneath); the selected bar stays filled.
   if (selected !== null) {
     svg
       .append('g')

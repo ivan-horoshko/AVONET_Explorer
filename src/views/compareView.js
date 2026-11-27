@@ -5,6 +5,7 @@
 import * as d3 from 'd3'
 import { TRAITS, MIGRATION } from '../data/fields.js'
 import { showTooltip, hideTooltip } from '../components/tooltip.js'
+import { onResize } from '../components/resize.js'
 import { createRangeMap } from '../components/rangeMap.js'
 
 // Colour of each slot. A compared species keeps its slot (colour) until it is removed.
@@ -46,6 +47,7 @@ export function create(container, data) {
     <div class="compare-host">
       <p class="note empty-note">No species in the comparison. Search for a species in the
         sidebar and press + to add it (up to three).</p>
+      <h2 class="view-title compare-title"></h2>
       <div class="compare-views" data-layout="expanded">
         <section class="compare-ranges"></section>
         <section class="compare-star">
@@ -62,18 +64,21 @@ export function create(container, data) {
 
   const emptyNote = container.querySelector('.empty-note')
   const views = container.querySelector('.compare-views')
+  const title = container.querySelector('.compare-title')
   const rangeSection = container.querySelector('.compare-ranges')
   const rangeMap = createRangeMap(rangeSection, data, SPECIES_COLOR_VARS)
 
   // The map depends on its width: lay it out again when its section is resized (window resized,
   // tab shown, layout switched).
-  new ResizeObserver(() => rangeMap.resize()).observe(rangeSection)
+  onResize(rangeSection, () => rangeMap.resize())
 
   function update(state) {
     // The compared species with their colour slot, e.g. [{ species, slot: 0 }, …].
     const entries = state.compared.map(({ id, slot }) => ({ species: data.species[id], slot }))
     emptyNote.hidden = entries.length > 0
     views.hidden = entries.length === 0
+    title.hidden = entries.length === 0
+    title.innerHTML = `<span>Comparing</span> ${entries.map((e) => `<i>${e.species.name}</i>`).join(' · ')}`
     views.dataset.layout = state.compareLayout
     if (entries.length === 0) return
 

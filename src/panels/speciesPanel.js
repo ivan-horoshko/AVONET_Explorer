@@ -1,8 +1,9 @@
 // Details › Species: card of the selected species (state.selectedSpecies).
-import { TRAITS, MIGRATION } from '../data/fields.js'
+import { TRAITS, MIGRATION, DESCRIPTIONS } from '../data/fields.js'
+import { showTooltip, hideTooltip } from '../components/tooltip.js'
 import { withUnit } from '../utils/format.js'
 import { MAX_COMPARED } from '../state.js'
-import { photoSources, credit } from '../utils/photo.js'
+import { photoSources, photoUrl, credit } from '../utils/photo.js'
 
 // The frame that takes the place of a photo, so the panel has the same layout for every species.
 // kind: 'loading' (photos still downloading), 'none' (this species has no photo) or 'error'.
@@ -21,10 +22,39 @@ function placeholder(kind) {
       <span>${PLACEHOLDER_TEXT[kind]}</span></div></figure>`
 }
 
+// Enlarged photo, over the page. A <dialog> opened with showModal() dims the page behind it
+// (::backdrop in the CSS) and closes with Esc by itself; here it also closes with the × button
+// (a form with method="dialog") or a click outside the photo.
+const dialog = document.createElement('dialog')
+dialog.className = 'photo-dialog'
+document.body.append(dialog)
+dialog.addEventListener('click', (e) => {
+  if (e.target === dialog) dialog.close() // the dialog itself is only hit outside the figure
+})
+
+function openPhoto(s) {
+  dialog.innerHTML = `
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <figure>
+      <img alt="${s.name}" src="${photoUrl(s.photo, 900)}">
+      <figcaption><i>${s.name}</i> · ${credit(s.photo)}</figcaption>
+    </figure>`
+  dialog.showModal()
+}
+
 export function createSpeciesPanel(container, data, { onAdd }) {
   // What the panel shows depends only on these. Any other change of the shared state (filters,
   // map cell, ...) leaves the panel alone, so the photo is not reloaded and does not flicker.
   let shownKey = null
+
+  // Tooltip of the tags. The listeners are on the container (which is never replaced), so they
+  // keep working after each new card is drawn.
+  container.addEventListener('mousemove', (e) => {
+    const tag = e.target.closest('.tags [data-tip]')
+    if (tag) showTooltip(e, `<b>${tag.textContent}</b><br>${tag.dataset.tip}`)
+    else hideTooltip()
+  })
+  container.addEventListener('mouseleave', hideTooltip)
 
   function update(state) {
     const species = state.selectedSpecies === null ? null : data.species[state.selectedSpecies]
@@ -45,9 +75,18 @@ export function createSpeciesPanel(container, data, { onAdd }) {
     }
 
     const s = data.species[state.selectedSpecies]
-    const tags = [s.trophicNiche, s.primaryLifestyle, MIGRATION[s.migration], s.habitat]
-      .filter(Boolean) // skip missing values
-      .map((tag) => `<span>${tag}</span>`)
+    // Tags "Diet: Nectarivore", …; hovering one shows what it means (DESCRIPTIONS).
+    const tags = [
+      ['Diet', 'trophicNiche', s.trophicNiche],
+      ['Lifestyle', 'primaryLifestyle', s.primaryLifestyle],
+      ['Migration', 'migration', MIGRATION[s.migration]],
+      ['Habitat', 'habitat', s.habitat],
+    ]
+      .filter(([, , value]) => value) // skip missing values
+      .map(
+        ([label, field, value]) =>
+          `<span data-tip="${DESCRIPTIONS[field][value] ?? ''}"><small>${label}:</small> ${value}</span>`,
+      )
       .join('')
     // One row per trait; the trait chosen in the sidebar is highlighted.
     const rows = Object.entries(TRAITS)
@@ -72,9 +111,11 @@ export function createSpeciesPanel(container, data, { onAdd }) {
     const photo = s.photo
     const figure = photo
       ? `<figure class="photo">
-           <img alt="${s.name}" loading="lazy" ${Object.entries(photoSources(photo))
-             .map(([k, v]) => `${k}="${v}"`)
-             .join(' ')}>
+           <button type="button" class="photo-open" title="Click to enlarge">
+             <img alt="${s.name}" loading="lazy" ${Object.entries(photoSources(photo))
+               .map(([k, v]) => `${k}="${v}"`)
+               .join(' ')}>
+           </button>
            <figcaption>${credit(photo)}</figcaption>
          </figure>`
       : placeholder(data.photosReady ? 'none' : 'loading')
@@ -102,6 +143,7 @@ export function createSpeciesPanel(container, data, { onAdd }) {
       e.target.closest('figure').outerHTML = placeholder('error')
     })
     container.querySelector('#add-to-comparison').addEventListener('click', () => onAdd(s.id))
+    container.querySelector('.photo-open')?.addEventListener('click', () => openPhoto(s))
   }
 
   return { update }

@@ -9,16 +9,18 @@ import * as d3 from 'd3'
 import { GROUPS, TRAITS, groupName, traitLabel } from '../data/fields.js'
 import { FILTERS, matchesFilters } from '../data/filters.js'
 import { showTooltip, hideTooltip } from '../components/tooltip.js'
+import { onResize } from '../components/resize.js'
 import { withUnit } from '../utils/format.js'
 
 const MAX_DOTS = 250 // species drawn as dots per group (all are used for the statistics)
 const margin = { top: 20, right: 80, bottom: 56, left: 200 }
-const rowHeight = 48
+const rowHeight = 44
 const DOT_RADIUS = 3 // drawn size of a species dot
 const HIT_RADIUS = 8 // size of the invisible circle that catches the mouse
 
 export function create(container, data, state, { selectSpecies, deselectSpecies, toggleFilter }) {
   container.innerHTML = `
+    <h2 class="view-title chart-title"></h2>
     <div class="toolbar-box"><div class="toolbar">
       <div class="toolbar-left">
         <label>Group by <select class="group-select"></select></label>
@@ -29,7 +31,6 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
           </select>
         </label>
       </div>
-      <h2 class="chart-title"></h2>
       <div class="toolbar-right">
         <span class="help">
           <button type="button" class="ghost round" id="log-help-btn" aria-label="About this chart and its options" aria-expanded="false" aria-controls="log-help">?</button>
@@ -99,7 +100,7 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
   let current = state.get()
 
   // Redraw when the panel changes size: window resized, or the tab becomes visible.
-  new ResizeObserver(draw).observe(container)
+  onResize(container, draw)
 
   // Called by main.js whenever the shared state changes (trait, filters, selected species).
   function update(newState) {
