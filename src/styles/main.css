@@ -425,7 +425,6 @@ body.app .topbar-in {
   border-radius: 4px;
   padding: 1px 6px;
   color: var(--ink-2);
-  cursor: help;
 }
 
 .tags small {
