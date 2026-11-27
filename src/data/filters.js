@@ -6,15 +6,15 @@ export const FILTERS = {
   migration: {
     label: 'Migration',
     names: MIGRATION,
-    help: 'Whether the species stays in one place all year (sedentary), moves only in part of its population (partial migrant) or makes regular seasonal journeys (migratory).',
+    help: 'How much of the population migrates, and how far.',
   },
   primaryLifestyle: {
     label: 'Lifestyle',
-    help: 'How the species mainly lives and moves, for example aerial, terrestrial, perching (insessorial) or aquatic.',
+    help: 'Where the species spends most of its time and gets its food.',
   },
   trophicNiche: {
     label: 'Diet',
-    help: 'The main food the species eats (its trophic niche), for example frugivore, nectarivore or invertivore.',
+    help: 'The main source of food of the species (its trophic niche).',
   },
 }
 

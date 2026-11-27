@@ -109,20 +109,40 @@ select:focus-visible {
   font-size: 12px;
 }
 
-#filters-help {
+/* Help of one filter, under its "?" and as wide as the sidebar. */
+#filters .field {
+  position: relative;
+}
+
+#filters .filter-help {
   left: 0;
   right: 0;
-  top: 30px;
+  top: 28px;
   width: auto;
+  font-size: 12.5px;
   font-weight: 400;
   color: var(--ink-2);
 }
 
-#filters-help p {
+.filter-help p {
+  margin: 0 0 6px;
+}
+
+.filter-help > p {
   margin: 0 0 8px;
 }
 
-#filters-help p:last-child {
+.filter-help summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.filter-help details[open] summary {
+  margin-bottom: 8px;
+}
+
+.filter-help details p:last-child {
   margin: 0;
 }
 

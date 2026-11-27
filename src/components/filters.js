@@ -1,10 +1,12 @@
 // Sidebar › Species shown: one menu per filter (Migration, Lifestyle, Diet) and a Clear button.
+// Each menu has a "?" that explains the filter and what each of its options means.
 import { FILTERS } from '../data/filters.js'
+import { DESCRIPTIONS } from '../data/fields.js'
 
 export function createFilters(container, clearButton, data, state) {
   const selects = {}
 
-  for (const [field, { label, names }] of Object.entries(FILTERS)) {
+  for (const [field, { label, names, help }] of Object.entries(FILTERS)) {
     // Options: the names given in FILTERS (migration), or every value found in the data.
     const values = names
       ? Object.keys(names).map(Number)
@@ -20,29 +22,52 @@ export function createFilters(container, clearButton, data, state) {
       state.set({ filters: { ...state.get().filters, [field]: value } })
     })
 
-    const wrapper = document.createElement('label')
+    // Help: what the filter is, then each option with its meaning (the same text as the
+    // tooltips of the tags in the Species tab, see DESCRIPTIONS). The list of options can be
+    // long (Diet has 10), so it is folded in a <details>: the browser shows only its <summary>
+    // until it is clicked (show more / show less, without any code).
+    const optionHelp = values
+      .map((value) => (names ? names[value] : value))
+      .map((name) => `<p><strong>${name}:</strong> ${DESCRIPTIONS[field][name] ?? ''}</p>`)
+      .join('')
+
+    select.id = `filter-${field}`
+    const wrapper = document.createElement('div')
     wrapper.className = 'field'
-    wrapper.innerHTML = `<span>${label}</span>`
+    wrapper.innerHTML = `
+      <span class="field-head">
+        <label for="filter-${field}">${label}</label>
+        <button type="button" class="ghost round small" aria-label="About ${label}"
+          aria-expanded="false" aria-controls="help-${field}">?</button>
+      </span>
+      <div class="popover filter-help" id="help-${field}" role="note" hidden>
+        <p>${help}</p>
+        <details>
+          <summary>What each option means (${values.length})</summary>
+          ${optionHelp}
+        </details>
+      </div>`
     wrapper.append(select)
     container.append(wrapper)
     selects[field] = select
   }
 
-  // One help button for all the filters: explains each of them in a single popover.
-  const helpBtn = document.querySelector('#filters-help-btn')
-  const helpPop = document.querySelector('#filters-help')
-  helpPop.innerHTML = Object.values(FILTERS)
-    .map(({ label, help }) => `<p><strong>${label}.</strong> ${help}</p>`)
-    .join('')
-  const setHelp = (open) => {
-    helpPop.hidden = !open
-    helpBtn.setAttribute('aria-expanded', String(open))
+  // The "?" buttons: a click opens that filter's help (and closes any other one). A click
+  // elsewhere or Esc closes it.
+  const helpButtons = container.querySelectorAll('.field-head button')
+  function openHelp(button) {
+    for (const b of helpButtons) {
+      const open = b === button && b.getAttribute('aria-expanded') !== 'true'
+      b.setAttribute('aria-expanded', String(open))
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !open
+    }
   }
-  helpBtn.addEventListener('click', () => setHelp(helpPop.hidden))
-  document.addEventListener('keydown', (e) => e.key === 'Escape' && setHelp(false))
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('#filters-help-btn, #filters-help')) setHelp(false)
+    const button = e.target.closest('#filters .field-head button')
+    if (button) openHelp(button)
+    else if (!e.target.closest('.filter-help')) openHelp(null)
   })
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && openHelp(null))
 
   clearButton.addEventListener('click', () => state.set({ filters: {} }))
 
