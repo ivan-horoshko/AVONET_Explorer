@@ -172,16 +172,25 @@ export function drawHistogram(
       .attr('height', (b) => y(0) - y(pct(b, values.length)))
   }
 
-  svg
-    .append('g')
-    .selectAll('rect')
-    .data(bins)
-    .join('rect')
+  // One group per bar: the visible bar, and over it an invisible column as tall as the chart
+  // that catches the mouse, so a bar of a few pixels is as easy to hover and click as a tall
+  // one. Empty bars get no column (there is nothing to zoom into or list).
+  const groups = svg.append('g').selectAll('g').data(bins).join('g').attr('class', 'bin')
+  groups
+    .append('rect')
     .attr('class', (b) => (selected === null ? 'bar' : isSelected(b) ? 'bar selected' : 'bar dim'))
     .attr('x', barX)
     .attr('width', barW)
     .attr('y', (b) => y(pct(b, values.length)))
     .attr('height', (b) => y(0) - y(pct(b, values.length)))
+  groups
+    .filter((b) => b.length > 0)
+    .append('rect')
+    .attr('class', 'bar-hit')
+    .attr('x', (b) => x(b.x0))
+    .attr('width', (b) => Math.max(0, x(b.x1) - x(b.x0)))
+    .attr('y', M.top)
+    .attr('height', H - M.bottom - M.top)
     .on('click', (_, b) => {
       // The upper end of a bar belongs to the next bar, except for the last bar of the chart.
       const last = b === bins[bins.length - 1]

@@ -466,28 +466,36 @@ select:focus-visible {
   height: auto;
 }
 
-/* Neutral bars, like the dots of the Groups view; the hovered and the selected bar are darker. */
+/* Neutral bars, like the dots of the Groups view; the hovered and the selected bar are darker.
+   The mouse is caught by .bar-hit, an invisible column over each bar (see histogram.js). */
 #hist .bar {
   fill: var(--dot);
+}
+
+#hist .bar-hit {
+  fill: transparent;
   cursor: pointer;
 }
 
-#hist .bar:hover {
+#hist .bin:hover .bar {
   fill: var(--ink-2);
 }
 
-#hist .bar.selected {
+#hist .bin .bar.selected {
   fill: var(--ink);
 }
 
 /* The other bars: no fill, a dashed black outline over a white one (black and white dashes).
-   pointer-events: all keeps the empty inside clickable, so another bar can be selected. */
+   Hovered, they get a light fill. */
 #hist .bar.dim {
   fill: none;
   stroke: var(--ink);
   stroke-width: 1;
   stroke-dasharray: 4 3;
-  pointer-events: all;
+}
+
+#hist .bin:hover .bar.dim {
+  fill: var(--chip);
 }
 
 #hist .bar-halo {
