@@ -439,6 +439,11 @@ select:focus-visible {
   margin: 8px 0 2px;
 }
 
+/* Breadcrumbs above the histogram (Full range › 20–30 › …), with some room before the chart. */
+.chart-label.crumbs {
+  margin-bottom: 12px;
+}
+
 .crumbs .sep {
   color: var(--muted);
 }
@@ -449,6 +454,16 @@ select:focus-visible {
   text-transform: inherit;
   font-size: inherit;
   text-decoration: none;
+  color: var(--ink-2); /* grey, not the blue of the first compared species */
+}
+
+/* Hover or keyboard focus: dark and underlined, so they read as clickable. */
+.crumbs-eyebrow .link-button:hover,
+.crumbs-eyebrow .link-button:focus-visible,
+.crumbs .link-button:hover,
+.crumbs .link-button:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
 }
 
 .crumbs [aria-current] {
