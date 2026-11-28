@@ -14,8 +14,6 @@ import * as mapView from './views/mapView.js'
 import * as groupView from './views/groupView.js'
 import * as compareView from './views/compareView.js'
 
-const status = document.querySelector('#status')
-
 // The tabs work even while the data is loading. The open view is also written on the workspace
 // (data-tab="map" | "groups" | "compare") so the CSS can show sidebar parts only for some views.
 const workspace = document.querySelector('.workspace')
@@ -65,15 +63,16 @@ loadData()
       state.set({ filters: { ...filters, [field]: filters[field] === value ? null : value } })
     }
 
-    // Status bar: how many species pass the filters.
-    const statusBar = {
+    // Under the filters (Species shown): how many species pass them. And on the Compare tab,
+    // the number of compared species.
+    const filterCount = document.querySelector('#filter-count')
+    const counts = {
       update(newState) {
         const total = data.species.length
         const shown = data.species.filter((s) => matchesFilters(s, newState.filters)).length
         const n = (x) => x.toLocaleString('en-GB')
-        status.textContent =
-          shown === total ? `All ${n(total)} species` : `${n(shown)} of ${n(total)} species shown`
-        // Number of compared species, on the Compare tab.
+        filterCount.textContent =
+          shown === total ? `All ${n(total)} species` : `${n(shown)} of ${n(total)} species`
         document.querySelector('#compare-badge').textContent = newState.compared.length
       },
     }
@@ -172,7 +171,7 @@ loadData()
 
     const parts = [
       filters,
-      statusBar,
+      counts,
       comparisonList,
       layoutSwitch,
       groups,
@@ -191,7 +190,8 @@ loadData()
   })
   .catch((err) => {
     console.error(err)
-    status.textContent = `Could not load the data: ${err.message}`
+    document.querySelector('#map-view').innerHTML =
+      `<p class="note">Could not load the data: ${err.message}</p>`
   })
 
 // The Compare layout is remembered in this browser (localStorage). Reading or writing it can fail

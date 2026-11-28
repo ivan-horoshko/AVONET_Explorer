@@ -109,20 +109,40 @@ select:focus-visible {
   font-size: 12px;
 }
 
-#filters-help {
+/* Help of one filter, under its "?" and as wide as the sidebar. */
+#filters .field {
+  position: relative;
+}
+
+#filters .filter-help {
   left: 0;
   right: 0;
-  top: 30px;
+  top: 28px;
   width: auto;
+  font-size: 12.5px;
   font-weight: 400;
   color: var(--ink-2);
 }
 
-#filters-help p {
+.filter-help p {
+  margin: 0 0 6px;
+}
+
+.filter-help > p {
   margin: 0 0 8px;
 }
 
-#filters-help p:last-child {
+.filter-help summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.filter-help details[open] summary {
+  margin-bottom: 8px;
+}
+
+.filter-help details p:last-child {
   margin: 0;
 }
 
@@ -228,7 +248,18 @@ select:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
+}
+
+/* Same size as the controls of the Groups view (.toolbar select in main.css). */
+.map-toolbar select,
+.map-toolbar .btn-group .ghost {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+
+.map-toolbar .hint {
+  margin-left: auto; /* hint and help on the right */
 }
 
 .btn-group {
@@ -268,7 +299,6 @@ select:focus-visible {
 .hint {
   font-size: 12px;
   color: var(--muted);
-  margin-left: auto;
 }
 
 .help {
@@ -322,31 +352,12 @@ select:focus-visible {
   overflow: hidden;
 }
 
+#map-view > .view-title,
 #map-view > .map-toolbar,
 #map-view > .map-legend {
   flex: none;
 }
 
-.map-title {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  text-align: center;
-  font-size: 17px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.map-title span {
-  margin-right: 8px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 
 .map-stage {
   flex: 1;
@@ -374,13 +385,13 @@ select:focus-visible {
 }
 
 .map-legend {
-  margin-top: 14px;
+  margin-top: 8px;
   max-width: 460px;
 }
 
 .map-legend .legend-title {
   font-size: 13px;
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--ink-2);
 }
 
@@ -447,6 +458,11 @@ select:focus-visible {
   margin: 8px 0 2px;
 }
 
+/* Breadcrumbs above the histogram (Full range › 20–30 › …), with some room before the chart. */
+.chart-label.crumbs {
+  margin-bottom: 12px;
+}
+
 .crumbs .sep {
   color: var(--muted);
 }
@@ -457,6 +473,16 @@ select:focus-visible {
   text-transform: inherit;
   font-size: inherit;
   text-decoration: none;
+  color: var(--ink-2); /* grey, not the blue of the first compared species */
+}
+
+/* Hover or keyboard focus: dark and underlined, so they read as clickable. */
+.crumbs-eyebrow .link-button:hover,
+.crumbs-eyebrow .link-button:focus-visible,
+.crumbs .link-button:hover,
+.crumbs .link-button:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
 }
 
 .crumbs [aria-current] {
@@ -474,23 +500,36 @@ select:focus-visible {
   height: auto;
 }
 
+/* Neutral bars, like the dots of the Groups view; the hovered and the selected bar are darker.
+   The mouse is caught by .bar-hit, an invisible column over each bar (see histogram.js). */
 #hist .bar {
-  fill: #4152cc;
+  fill: var(--dot);
+}
+
+#hist .bar-hit {
+  fill: transparent;
   cursor: pointer;
 }
 
-#hist .bar.selected {
-  fill: #4152cc;
+#hist .bin:hover .bar {
+  fill: var(--ink-2);
+}
+
+#hist .bin .bar.selected {
+  fill: var(--ink);
 }
 
 /* The other bars: no fill, a dashed black outline over a white one (black and white dashes).
-   pointer-events: all keeps the empty inside clickable, so another bar can be selected. */
+   Hovered, they get a light fill. */
 #hist .bar.dim {
   fill: none;
-  stroke: #111;
+  stroke: var(--ink);
   stroke-width: 1;
   stroke-dasharray: 4 3;
-  pointer-events: all;
+}
+
+#hist .bin:hover .bar.dim {
+  fill: var(--chip);
 }
 
 #hist .bar-halo {
@@ -619,6 +658,16 @@ select:focus-visible {
   background: var(--chip);
 }
 
+/* The photo is a button: clicking it shows it bigger (.photo-dialog). */
+.photo-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
 .photo figcaption {
   margin-top: 4px;
   font-size: 11px;
@@ -660,4 +709,55 @@ select:focus-visible {
   .photo-placeholder.loading svg {
     animation: none;
   }
+}
+
+/* Enlarged photo (Species tab › click the photo), centred over the dimmed page. */
+.photo-dialog {
+  max-width: min(92vw, 960px);
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+}
+
+.photo-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.photo-dialog figure {
+  margin: 0;
+}
+
+.photo-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+.photo-dialog figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.photo-dialog figcaption a {
+  color: inherit;
+}
+
+.photo-dialog .close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.85);
+  cursor: pointer;
 }

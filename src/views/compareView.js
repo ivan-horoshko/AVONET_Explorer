@@ -5,7 +5,9 @@
 import * as d3 from 'd3'
 import { TRAITS, MIGRATION } from '../data/fields.js'
 import { showTooltip, hideTooltip } from '../components/tooltip.js'
+import { onResize } from '../components/resize.js'
 import { createRangeMap } from '../components/rangeMap.js'
+import { helpButton } from '../components/help.js'
 
 // Colour of each slot. A compared species keeps its slot (colour) until it is removed.
 // The colours are CSS variables (variables.css): `var(--a)` works in HTML/SVG; the canvas map
@@ -46,15 +48,22 @@ export function create(container, data) {
     <div class="compare-host">
       <p class="note empty-note">No species in the comparison. Search for a species in the
         sidebar and press + to add it (up to three).</p>
+      <h2 class="view-title compare-title"></h2>
       <div class="compare-views" data-layout="expanded">
         <section class="compare-ranges"></section>
         <section class="compare-star">
-          <h3 class="subhead">Traits, as percentile among all species</h3>
+          <div class="section-head">
+            <h3 class="subhead">Traits, as percentile among all species</h3>
+            ${helpButton('star-help', 'About the star plot', starHelp(data.species.length))}
+          </div>
           <svg class="star" viewBox="-28 0 416 340" role="img"
             aria-label="Star plot comparing the species"></svg>
         </section>
         <section class="compare-table">
-          <h3 class="subhead">Values</h3>
+          <div class="section-head">
+            <h3 class="subhead">Values</h3>
+            ${helpButton('values-help', 'About the values table', VALUES_HELP)}
+          </div>
           <div class="table-wrap"></div>
         </section>
       </div>
@@ -62,18 +71,21 @@ export function create(container, data) {
 
   const emptyNote = container.querySelector('.empty-note')
   const views = container.querySelector('.compare-views')
+  const title = container.querySelector('.compare-title')
   const rangeSection = container.querySelector('.compare-ranges')
   const rangeMap = createRangeMap(rangeSection, data, SPECIES_COLOR_VARS)
 
   // The map depends on its width: lay it out again when its section is resized (window resized,
   // tab shown, layout switched).
-  new ResizeObserver(() => rangeMap.resize()).observe(rangeSection)
+  onResize(rangeSection, () => rangeMap.resize())
 
   function update(state) {
     // The compared species with their colour slot, e.g. [{ species, slot: 0 }, …].
     const entries = state.compared.map(({ id, slot }) => ({ species: data.species[id], slot }))
     emptyNote.hidden = entries.length > 0
     views.hidden = entries.length === 0
+    title.hidden = entries.length === 0
+    title.innerHTML = `<span>Comparing</span> ${entries.map((e) => `<i>${e.species.name}</i>`).join(' · ')}`
     views.dataset.layout = state.compareLayout
     if (entries.length === 0) return
 
@@ -86,6 +98,24 @@ export function create(container, data) {
 
   return { update }
 }
+
+// Texts of the "?" buttons of the star plot and the table.
+function starHelp(total) {
+  return `<p>Each spoke is one trait. The distance of a point from the centre is the species'
+    <b>percentile</b> for that trait among all ${total.toLocaleString('en-GB')} species: on the
+    50th ring, half of all species have a smaller or equal value; at the edge (100th), none has
+    a larger one.</p>
+    <p>Percentiles put traits in different units (mm, g, an index) on one scale, so the shape
+    shows whether a species is large or small <i>for a bird</i>. It does not show real sizes:
+    the table below has those. Hover a point for its value.</p>`
+}
+
+const VALUES_HELP = `<p>The measured value of each trait (the average of the measured
+  individuals, from AVONET), with in grey its percentile among all species. "–" means no
+  value.</p>
+  <p>The rows below compare the categories (family, diet, lifestyle, migration). In the Species
+  tab, hover a category for its definition; that tab also says when a species' traits were
+  estimated from a related species.</p>`
 
 function drawStar(svg, entries, percentile) {
   const n = TRAIT_KEYS.length

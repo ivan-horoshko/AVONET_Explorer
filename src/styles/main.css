@@ -122,6 +122,150 @@ h1 {
   font-weight: 400;
 }
 
+/* About: one column of text, sections separated by a rule. */
+.about {
+  max-width: 820px;
+}
+
+.pagehead {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.lede {
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink-2);
+}
+
+.about section {
+  padding-block: 22px;
+  border-top: 1px solid var(--rule);
+}
+
+.about section:first-of-type {
+  margin-top: 24px;
+}
+
+.about h2 {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: 22px;
+}
+
+.about p,
+.about ul {
+  margin: 0 0 10px;
+}
+
+.about li {
+  margin-bottom: 4px;
+}
+
+.about code {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+/* The project: text on the left, the university logo on the right. */
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+}
+
+.ua-logo {
+  width: 220px;
+  height: auto;
+}
+
+.people {
+  list-style: none;
+  padding: 0;
+}
+
+.people span {
+  margin-left: 8px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Data sources: name on the left, description on the right. */
+.sources {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 10px 18px;
+  margin: 0;
+}
+
+.sources dt {
+  font-weight: 700;
+}
+
+.sources dd {
+  margin: 0;
+}
+
+.about h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+
+/* Data processing: the original format next to ours, for one example species. */
+.before-after {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.before-after > div {
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+
+.before-after p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.before-after p + p {
+  margin-top: 8px;
+}
+
+.before-after .ba-label {
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.before-after pre {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  background: var(--bg);
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .project,
+  .sources,
+  .before-after {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Explore: workspace layout ---------- */
 /* The explorer fills the window: top bar, then the workspace below it. */
 body.app {
@@ -141,17 +285,39 @@ body.app .topbar-in {
   min-height: 0;
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr) 360px; /* sidebar | views | details */
-  grid-template-rows: minmax(0, 1fr) 32px; /* content | status bar */
+  grid-template-rows: minmax(0, 1fr);
+  transition: grid-template-columns 0.25s ease; /* the side panels slide open and closed */
 }
 
 .workspace.sidebar-hidden {
   grid-template-columns: 44px minmax(0, 1fr) 360px;
 }
 
-/* Collapsed: only the toggle button stays visible in a narrow strip. */
+/* While a panel slides, its content keeps the width of the open panel (so the text does not
+   re-wrap and the charts are not redrawn at every step) and fades out; the part that does not
+   fit is cut off. Collapsed: only the toggle button stays visible in a narrow strip. */
+.sidebar > :not(.sidebar-toggle) {
+  min-width: calc(280px - 2 * 14px); /* open width minus the padding */
+  transition: opacity 0.15s;
+}
+
+.details > :not(.sidebar-toggle) {
+  min-width: calc(360px - 1px); /* open width minus the border */
+  transition: opacity 0.15s;
+}
+
 .workspace.sidebar-hidden .sidebar > :not(.sidebar-toggle),
 .workspace.details-hidden .details > :not(.sidebar-toggle) {
-  display: none;
+  visibility: hidden; /* also takes it out of the keyboard (Tab) order */
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace,
+  .sidebar > *,
+  .details > * {
+    transition: none;
+  }
 }
 
 .workspace.details-hidden {
@@ -201,6 +367,7 @@ body.app .topbar-in {
   background: var(--surface);
   border-right: 1px solid var(--rule);
   overflow: auto;
+  overflow-x: hidden;
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -218,6 +385,7 @@ body.app .topbar-in {
 .details {
   background: var(--surface);
   border-left: 1px solid var(--rule);
+  overflow-x: clip;
 }
 
 .tab-panel {
@@ -227,15 +395,11 @@ body.app .topbar-in {
   padding: 12px 14px;
 }
 
-.status-bar {
-  grid-column: 1 / -1; /* spans all three columns */
-  display: flex;
-  align-items: center;
-  padding: 0 12px;
-  border-top: 1px solid var(--rule);
-  background: var(--surface);
-  color: var(--ink-2);
+/* Sidebar › Species shown: how many species pass the filters. */
+.filter-count {
+  margin: 4px 0 0;
   font-size: 12px;
+  color: var(--ink-2);
 }
 
 /* ---------- Sidebar ---------- */
@@ -407,6 +571,11 @@ body.app .topbar-in {
   color: var(--ink-2);
 }
 
+.tags small {
+  color: var(--muted);
+  font-size: inherit;
+}
+
 .range {
   margin: 0 0 10px;
   color: var(--ink-2);
@@ -500,26 +669,26 @@ body.app .topbar-in {
 }
 
 /* ---------- Groups view ---------- */
-.chart-title {
-  margin: 0;
-  text-align: center;
-  font-size: 17px; /* same style as .map-title in explore.css */
-  min-width: 0; /* lets the title shrink and wrap inside its grid column instead of overflowing */
-  padding: 0 12px;
+/* Title of each view (Map, Groups, Compare), on its own line above the controls: a small-caps
+   prefix, then the main words, e.g. "AVERAGE TRAIT PER CELL  Hand-wing index". */
+.view-title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
   white-space: nowrap; /* one row only; a title too long for the space ends in "…" */
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* The small-caps prefix sits on the same line, before the trait name (as in the map title). */
-.chart-title span {
-  margin-right: 8px;
+.view-title span {
+  margin-right: 10px;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
 /* Group by and Sort by on the left, Log scale on the right, the title centred in the free
@@ -840,14 +1009,43 @@ body.app .topbar-in {
   padding: 12px 16px 16px;
 }
 
+/* Titles of the parts of the Compare view (Geographic ranges, Traits, Values). */
 .subhead {
-  margin: 0 0 6px;
-  font-family: var(--mono);
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* A section title with its "?" (components/help.js) right after it. */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.section-head .subhead {
+  margin: 0;
+}
+
+.section-head .ghost.round {
+  width: 22px;
+  height: 22px;
   font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+}
+
+/* These popovers open from their "?" to the right (the title is on the left). */
+.popover.from-left {
+  left: 0;
+  right: auto;
+  top: 30px;
+}
+
+/* …unless there is no room on the right (see components/help.js). */
+.popover.from-left.to-left {
+  left: auto;
+  right: 0;
 }
 
 /* Expanded: map, star plot and table one per row. Grid: star plot | map, then the table. */

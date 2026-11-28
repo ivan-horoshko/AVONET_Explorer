@@ -6,12 +6,21 @@
 // - Zoom with Ctrl + scroll (⌘ on a Mac) or the +/− buttons, drag to move, Reset to go back.
 // - Hovering a cell shows where it is and which of the compared species occur there.
 import * as d3 from 'd3'
+import { helpButton } from './help.js'
 import { showTooltip, hideTooltip } from './tooltip.js'
 
 const MAX_ZOOM = 20
 const STRIPE = 4 // width of each stripe (cells shared by two species), in screen pixels
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 const MODIFIER = IS_MAC ? '⌘' : 'Ctrl'
+
+// Text of the "?" of the map.
+const RANGES_HELP = `<p>Each square is a 1° cell of the world (the same grid as the Map view)
+  where the species occurs, according to the BirdLife International range maps used by AVONET.</p>
+  <p>Each species has its colour. A cell shared by two species is striped in both colours; one
+  shared by all three is dark grey.</p>
+  <p>Hover a cell for its countries and species. Hover a legend row to highlight those cells,
+  and click it to zoom to them. ${MODIFIER} + scroll zooms, drag moves the map.</p>`
 
 /**
  * @param {HTMLElement} section  Empty element to fill with the map and its legend.
@@ -21,7 +30,10 @@ const MODIFIER = IS_MAC ? '⌘' : 'Ctrl'
 export function createRangeMap(section, data, colorVars) {
   section.innerHTML = `
     <div class="map-head">
-      <h3 class="subhead">Geographic ranges</h3>
+      <div class="section-head">
+        <h3 class="subhead">Geographic ranges</h3>
+        ${helpButton('ranges-help', 'About the range map', RANGES_HELP)}
+      </div>
       <div class="zoom-buttons">
         <button type="button" class="zoom-in" aria-label="Zoom in">+</button>
         <button type="button" class="zoom-out" aria-label="Zoom out">−</button>

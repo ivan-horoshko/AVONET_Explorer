@@ -9,16 +9,19 @@ import * as d3 from 'd3'
 import { GROUPS, TRAITS, groupName, traitLabel } from '../data/fields.js'
 import { FILTERS, matchesFilters } from '../data/filters.js'
 import { showTooltip, hideTooltip } from '../components/tooltip.js'
+import { onResize } from '../components/resize.js'
 import { withUnit } from '../utils/format.js'
 
 const MAX_DOTS = 250 // species drawn as dots per group (all are used for the statistics)
+const EXTREME_DOTS = 10 // of those, always the 10 smallest and the 10 largest (see sampleDots)
 const margin = { top: 20, right: 80, bottom: 56, left: 200 }
-const rowHeight = 48
+const rowHeight = 44
 const DOT_RADIUS = 3 // drawn size of a species dot
 const HIT_RADIUS = 8 // size of the invisible circle that catches the mouse
 
 export function create(container, data, state, { selectSpecies, deselectSpecies, toggleFilter }) {
   container.innerHTML = `
+    <h2 class="view-title chart-title"></h2>
     <div class="toolbar-box"><div class="toolbar">
       <div class="toolbar-left">
         <label>Group by <select class="group-select"></select></label>
@@ -29,7 +32,6 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
           </select>
         </label>
       </div>
-      <h2 class="chart-title"></h2>
       <div class="toolbar-right">
         <span class="help">
           <button type="button" class="ghost round" id="log-help-btn" aria-label="About this chart and its options" aria-expanded="false" aria-controls="log-help">?</button>
@@ -39,6 +41,12 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
             inside is the median, the diamond the mean, and the whiskers reach the 5th and 95th
             percentiles. Each dot is a species. Rows that sit further right have larger values;
             a wide box means the group varies a lot.</p>
+            <p><b>Dots.</b> A group with more than ${MAX_DOTS} species shows ${MAX_DOTS} of them:
+            the ${EXTREME_DOTS} smallest and the ${EXTREME_DOTS} largest, so the outliers are
+            always there, and ${MAX_DOTS - 2 * EXTREME_DOTS} evenly spaced from smallest to largest
+            in between (every k-th species), so the dots follow the distribution. The extremes are
+            therefore slightly over-represented. The box, whiskers and mean always use all
+            species.</p>
             <p><b>Group by.</b> Chooses how species are split into rows (for example by family or
             by trophic niche).</p>
             <p><b>Sort by.</b> Orders the rows from the highest to the lowest mean or median, so
@@ -58,7 +66,7 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
       <span><svg width="12" height="12" viewBox="0 0 12 12"><path class="mean" d="M6 0L12 6L6 12L0 6Z" /></svg>Mean</span>
       <span><span class="swatch box"></span>Middle 50%, line at median</span>
       <span>Whiskers: 5th–95th percentile</span>
-      <span><span class="swatch dot"></span>Species (up to ${MAX_DOTS} per group)</span>
+      <span><span class="swatch dot"></span>Species (up to ${MAX_DOTS} per group, see ?)</span>
     </div>`
 
   const groupSelect = d3.select(container).select('.group-select')
@@ -99,7 +107,7 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
   let current = state.get()
 
   // Redraw when the panel changes size: window resized, or the tab becomes visible.
-  new ResizeObserver(draw).observe(container)
+  onResize(container, draw)
 
   // Called by main.js whenever the shared state changes (trait, filters, selected species).
   function update(newState) {
@@ -145,12 +153,25 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
  * (e.g. 'beakLengthCulmen') in each group. Species missing either value are skipped.
  * Returns one object per group, sorted by `sortKey` ('mean' or 'median'), largest first.
  */
+/**
+ * The species of a group that get a dot, when there are more than MAX_DOTS: the EXTREME_DOTS
+ * smallest and largest (so the outliers are always visible), and between them species evenly
+ * spaced from smallest to largest (every k-th one), so the dots still follow the distribution.
+ */
+function sampleDots(members, traitKey) {
+  if (members.length <= MAX_DOTS) return members
+  const sorted = members.slice().sort((a, b) => a[traitKey] - b[traitKey])
+  const n = sorted.length
+  const middle = sorted.slice(EXTREME_DOTS, n - EXTREME_DOTS)
+  const count = MAX_DOTS - 2 * EXTREME_DOTS
+  const step = (middle.length - 1) / (count - 1)
+  const spaced = d3.range(count).map((i) => middle[Math.round(i * step)])
+  return [...sorted.slice(0, EXTREME_DOTS), ...spaced, ...sorted.slice(n - EXTREME_DOTS)]
+}
+
 export function computeGroups(species, groupKey, traitKey, sortKey) {
   const valid = species.filter((s) => s[groupKey] != null && s[traitKey] != null)
   const byGroup = d3.group(valid, (s) => s[groupKey]) // Map: group value → species
-
-  // Shuffle with a fixed seed: a random sample of dots, but the same one every time.
-  const shuffle = d3.shuffler(d3.randomLcg(7))
 
   const groups = Array.from(byGroup, ([value, members]) => {
     const values = members.map((s) => s[traitKey]).sort(d3.ascending)
@@ -165,7 +186,7 @@ export function computeGroups(species, groupKey, traitKey, sortKey) {
       p5: d3.quantileSorted(values, 0.05),
       p95: d3.quantileSorted(values, 0.95),
       members,
-      sample: members.length > MAX_DOTS ? shuffle(members.slice()).slice(0, MAX_DOTS) : members,
+      sample: sampleDots(members, traitKey),
     }
   })
   return groups.sort((a, b) => b[sortKey] - a[sortKey])
@@ -276,7 +297,7 @@ function drawBoxPlots(chart, width, groups, options) {
     .attr('y1', middle)
     .attr('y2', middle)
 
-  // Species dots (a sample of up to MAX_DOTS). They are only drawn here; the mouse is handled
+  // Species dots (up to MAX_DOTS, see sampleDots). They are only drawn here; the mouse is handled
   // by the larger invisible circles added after the box (see "hit layer" below).
   const dotsByRow = rows
     .selectAll('.dot')

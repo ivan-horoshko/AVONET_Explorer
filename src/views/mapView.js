@@ -3,6 +3,7 @@
 import { geoNaturalEarth1, geoPath, select, zoom, zoomIdentity } from 'd3'
 import { hideTooltip, moveTooltip, showTooltip } from '../components/tooltip.js'
 import { getDerived } from '../data/aggregate.js'
+import { onResize } from '../components/resize.js'
 import { fmt, traitByKey } from '../utils/format.js'
 
 // The base layer is rendered this much larger than the visible map on every side (as a fraction
@@ -42,6 +43,7 @@ const REGIONS = {
  */
 export function create(container, data, state) {
   container.innerHTML = `
+    <h2 class="view-title" id="map-title"></h2>
     <div class="map-toolbar">
       <div class="btn-group">
         <button type="button" class="ghost" id="zoom-in" aria-label="Zoom in">+</button>
@@ -56,14 +58,14 @@ export function create(container, data, state) {
             .join('')}
         </select>
       </label>
-      <h2 class="map-title" id="map-title"></h2>
-      <span class="hint">Scroll to zoom · drag to move · click a cell</span>
+      <span class="hint">Scroll to zoom · drag to move · click a cell, Esc to deselect it</span>
       <span class="help">
         <button type="button" class="ghost round" id="help-btn" aria-expanded="false" aria-controls="help-pop">?</button>
         <div class="popover" id="help-pop" role="note" hidden>
           Each square is a 1° cell of the world. Its colour is the average of the chosen trait over the
           species living there (after the filters on the left). Click a cell to see its species and
-          trait distribution; click a histogram bar to zoom into its range.
+          trait distribution; click a histogram bar to zoom into its range. Press Esc (or
+          “All species” in the Cell tab) to deselect the cell.
         </div>
       </span>
     </div>
@@ -512,8 +514,7 @@ export function create(container, data, state) {
     buildGeometry()
     draw()
   }
-  const resizeObserver = new ResizeObserver(resize)
-  resizeObserver.observe(stage)
+  const stopResize = onResize(stage, resize)
 
   return {
     /** @param {import('../state.js').AppState} s */
@@ -531,7 +532,7 @@ export function create(container, data, state) {
     /** Releases what the map registered outside its own container. */
     destroy() {
       document.removeEventListener('keydown', onKeydown)
-      resizeObserver.disconnect()
+      stopResize()
       clearTimeout(settleTimer)
       cancelAnimationFrame(frame)
       hideTooltip()
