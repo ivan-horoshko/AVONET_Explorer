@@ -877,12 +877,12 @@ body.app .topbar-in {
 .compare-views {
   display: grid;
   gap: 18px;
-  grid-template-areas: 'map' 'star' 'table';
+  grid-template-areas: 'map' 'star' 'shapes' 'table';
 }
 
 .compare-views[data-layout='grid'] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: 'star map' 'table table';
+  grid-template-areas: 'star map' 'shapes shapes' 'table table';
   align-items: start;
 }
 
@@ -895,6 +895,103 @@ body.app .topbar-in {
 
 .compare-star {
   grid-area: star;
+}
+
+/* Size and shape, to scale (components/traitShapes.js): wings | beaks */
+.compare-shapes {
+  grid-area: shapes;
+  min-width: 0;
+}
+
+.trait-shapes {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 28px;
+}
+
+.trait-shapes svg {
+  display: block;
+  width: 100%;
+}
+
+.trait-shapes .chart-cap {
+  margin: 0 0 2px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+/* Each species has its slot colour in --c: light fill, solid outline. */
+.trait-shapes .shape {
+  fill: var(--c);
+  fill-opacity: 0.2;
+  stroke: var(--c);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.trait-shapes .beak.shape {
+  fill-opacity: 0.25;
+}
+
+.trait-shapes .faded {
+  opacity: 0.15;
+}
+
+.trait-shapes .name {
+  font-size: 12px;
+  font-style: italic;
+  fill: var(--ink-2);
+}
+
+.trait-shapes .value,
+.trait-shapes .scale-bar text {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+.trait-shapes .secondary-tick {
+  stroke: var(--c);
+  stroke-dasharray: 2 2;
+}
+
+.trait-shapes .tiny-mark {
+  fill: var(--c);
+}
+
+.trait-shapes .panel-label {
+  font-size: 11.5px;
+  fill: var(--muted);
+}
+
+.trait-shapes .beak-base {
+  stroke: var(--rule);
+  stroke-dasharray: 3 3;
+}
+
+.trait-shapes .tiny circle {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.trait-shapes .tiny text {
+  font-size: 11px;
+  font-style: italic;
+  fill: var(--ink-2);
+  dominant-baseline: middle;
+}
+
+.trait-shapes .scale-bar path {
+  fill: none;
+  stroke: var(--ink-2);
+}
+
+.trait-shapes .no-data-list {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
 }
 
 .compare-table {

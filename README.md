@@ -64,6 +64,7 @@ AVONET_Explorer/
     │   ├── filters.js       # Sidebar › Species shown (Migration, Lifestyle, Diet)
     │   ├── comparisonList.js # Sidebar › Comparison (species compared, remove)
     │   ├── rangeMap.js      # Compare › range map (zoom, pan, hover a cell)
+    │   ├── traitShapes.js   # Compare › wings and beaks to scale
     │   ├── resize.js        # Redraw a chart once its size stops changing
     │   └── tooltip.js       # Tooltip shared by the views
     ├── panels/

@@ -1,12 +1,14 @@
 // View: compare up to 3 species (T3): a map of their ranges (see components/rangeMap.js), a star
-// plot of their traits as percentiles among all species, and a table with the real values.
-// Layout (sidebar): Expanded = map, star plot and table one per row; Grid = star plot and map side
-// by side, table below.
+// plot of their traits as percentiles among all species, their wings and beaks to scale
+// (components/traitShapes.js) and a table with the real values.
+// Layout (sidebar): Expanded = one per row; Grid = star plot and map side by side, then the
+// wings and beaks, then the table.
 import * as d3 from 'd3'
 import { TRAITS, MIGRATION } from '../data/fields.js'
 import { showTooltip, hideTooltip } from '../components/tooltip.js'
 import { onResize } from '../components/resize.js'
 import { createRangeMap } from '../components/rangeMap.js'
+import { createTraitShapes } from '../components/traitShapes.js'
 
 // Colour of each slot. A compared species keeps its slot (colour) until it is removed.
 // The colours are CSS variables (variables.css): `var(--a)` works in HTML/SVG; the canvas map
@@ -55,6 +57,7 @@ export function create(container, data) {
           <svg class="star" viewBox="-28 0 416 340" role="img"
             aria-label="Star plot comparing the species"></svg>
         </section>
+        <section class="compare-shapes"></section>
         <section class="compare-table">
           <h3 class="subhead">Values</h3>
           <div class="table-wrap"></div>
@@ -72,6 +75,11 @@ export function create(container, data) {
   // tab shown, layout switched).
   onResize(rangeSection, () => rangeMap.resize())
 
+  // Size and shape (wings and beaks to scale): laid out again when its width changes.
+  const shapesSection = container.querySelector('.compare-shapes')
+  const shapes = createTraitShapes(shapesSection, SPECIES_COLOR_VARS)
+  onResize(shapesSection, () => shapes.resize())
+
   function update(state) {
     // The compared species with their colour slot, e.g. [{ species, slot: 0 }, …].
     const entries = state.compared.map(({ id, slot }) => ({ species: data.species[id], slot }))
@@ -87,6 +95,7 @@ export function create(container, data) {
     star.selectAll('*').remove()
     drawStar(star, entries, percentile)
     rangeMap.update(entries)
+    shapes.update(entries)
   }
 
   return { update }
