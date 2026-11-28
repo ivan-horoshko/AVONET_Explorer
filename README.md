@@ -25,13 +25,14 @@ not needed to run the site.
 
 ### Other commands
 
-| Command           | What it does                                                                           |
-| ----------------- | -------------------------------------------------------------------------------------- |
-| `npm run build`   | Builds the site into `dist/` (static files, can be hosted anywhere)                    |
-| `npm run preview` | Serves the built `dist/` locally, to check the build                                   |
-| `npm run data`    | Rebuilds `public/data/` from the original files (see [data/README.md](data/README.md)) |
-| `npm run lint`    | Checks the code with ESLint                                                            |
-| `npm run format`  | Formats the code with Prettier                                                         |
+| Command                                                | What it does                                                                                                                                                               |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`                                        | Builds the site into `dist/` (static files, can be hosted anywhere)                                                                                                        |
+| `npm run preview`                                      | Serves the built `dist/` locally, to check the build                                                                                                                       |
+| `npm run data`                                         | Rebuilds `public/data/` from the original files (see [data/README.md](data/README.md))                                                                                     |
+| `npm run lint`                                         | Checks the code with ESLint                                                                                                                                                |
+| `XENO_CANTO_API_KEY=… python3 scripts/fetch-sounds.py` | Builds `public/data/sounds.json` (one xeno-canto recording per species; needs your API key, takes hours, can be stopped and resumed; see [data/README.md](data/README.md)) |
+| `npm run format`                                       | Formats the code with Prettier                                                                                                                                             |
 
 ## Project structure
 
@@ -49,7 +50,8 @@ AVONET_Explorer/
 │   ├── README.md            # Data source and how to get the raw files
 │   └── raw/                 # Large files from ELEData.zip (not in git)
 ├── scripts/
-│   └── prepare-data.js      # Converts data/ into compact files in public/data/
+│   ├── prepare-data.js      # Converts data/ into compact files in public/data/
+│   └── fetch-sounds.py      # Looks up one xeno-canto recording per species (sounds.json)
 ├── public/
 │   └── data/                # Converted data loaded by the browser
 └── src/
@@ -61,6 +63,7 @@ AVONET_Explorer/
     ├── components/
     │   ├── tabs.js          # Tab switching (views and details)
     │   ├── search.js        # Species search with suggestions and "+" (add to comparison)
+    │   ├── help.js          # "?" buttons with a short explanation (Compare)
     │   ├── filters.js       # Sidebar › Species shown (Migration, Lifestyle, Diet)
     │   ├── comparisonList.js # Sidebar › Comparison (species compared, remove)
     │   ├── rangeMap.js      # Compare › range map (zoom, pan, hover a cell)
@@ -85,5 +88,7 @@ AVONET_Explorer/
 - [d3.js](https://d3js.org) v7: scales, axes, statistics and drawing.
 - [topojson-client](https://github.com/topojson/topojson-client) and
   [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth): map outlines.
+- Bird sounds: links to recordings on [xeno-canto](https://xeno-canto.org) (API v3), each under
+  its own Creative Commons licence (stored in `sounds.json`, to be credited with the recordist).
 - Box plots (`src/views/groupView.js`) adapted from the D3 Graph Gallery,
   [Boxplot with individual points](https://d3-graph-gallery.com/graph/boxplot_show_individual_points.html).

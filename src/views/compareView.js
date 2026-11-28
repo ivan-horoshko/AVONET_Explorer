@@ -7,6 +7,7 @@ import { TRAITS, MIGRATION } from '../data/fields.js'
 import { showTooltip, hideTooltip } from '../components/tooltip.js'
 import { onResize } from '../components/resize.js'
 import { createRangeMap } from '../components/rangeMap.js'
+import { helpButton } from '../components/help.js'
 
 // Colour of each slot. A compared species keeps its slot (colour) until it is removed.
 // The colours are CSS variables (variables.css): `var(--a)` works in HTML/SVG; the canvas map
@@ -51,12 +52,18 @@ export function create(container, data) {
       <div class="compare-views" data-layout="expanded">
         <section class="compare-ranges"></section>
         <section class="compare-star">
-          <h3 class="subhead">Traits, as percentile among all species</h3>
+          <div class="section-head">
+            <h3 class="subhead">Traits, as percentile among all species</h3>
+            ${helpButton('star-help', 'About the star plot', starHelp(data.species.length))}
+          </div>
           <svg class="star" viewBox="-28 0 416 340" role="img"
             aria-label="Star plot comparing the species"></svg>
         </section>
         <section class="compare-table">
-          <h3 class="subhead">Values</h3>
+          <div class="section-head">
+            <h3 class="subhead">Values</h3>
+            ${helpButton('values-help', 'About the values table', VALUES_HELP)}
+          </div>
           <div class="table-wrap"></div>
         </section>
       </div>
@@ -91,6 +98,24 @@ export function create(container, data) {
 
   return { update }
 }
+
+// Texts of the "?" buttons of the star plot and the table.
+function starHelp(total) {
+  return `<p>Each spoke is one trait. The distance of a point from the centre is the species'
+    <b>percentile</b> for that trait among all ${total.toLocaleString('en-GB')} species: on the
+    50th ring, half of all species have a smaller or equal value; at the edge (100th), none has
+    a larger one.</p>
+    <p>Percentiles put traits in different units (mm, g, an index) on one scale, so the shape
+    shows whether a species is large or small <i>for a bird</i>. It does not show real sizes:
+    the table below has those. Hover a point for its value.</p>`
+}
+
+const VALUES_HELP = `<p>The measured value of each trait (the average of the measured
+  individuals, from AVONET), with in grey its percentile among all species. "–" means no
+  value.</p>
+  <p>The rows below compare the categories (family, diet, lifestyle, migration). In the Species
+  tab, hover a category for its definition; that tab also says when a species' traits were
+  estimated from a related species.</p>`
 
 function drawStar(svg, entries, percentile) {
   const n = TRAIT_KEYS.length

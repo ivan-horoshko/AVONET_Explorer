@@ -873,6 +873,37 @@ body.app .topbar-in {
   color: var(--ink);
 }
 
+/* A section title with its "?" (components/help.js) right after it. */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.section-head .subhead {
+  margin: 0;
+}
+
+.section-head .ghost.round {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+
+/* These popovers open from their "?" to the right (the title is on the left). */
+.popover.from-left {
+  left: 0;
+  right: auto;
+  top: 30px;
+}
+
+/* …unless there is no room on the right (see components/help.js). */
+.popover.from-left.to-left {
+  left: auto;
+  right: 0;
+}
+
 /* Expanded: map, star plot and table one per row. Grid: star plot | map, then the table. */
 .compare-views {
   display: grid;
