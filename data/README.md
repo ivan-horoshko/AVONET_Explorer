@@ -35,6 +35,7 @@ stops with an error if any of them fails. It takes about 5 seconds.
 | `raw/AllSpeciesBirdLifeMaps2019.csv`               | no      | One row per (species, grid cell): 3,373,379 rows, 150 MB. |
 | `raw/BehrmannMeterGrid_WGS84_land.*`               | no      | The 19,561 land cells of the equal-area grid.             |
 | `raw/CountryBehrmannMeterGrid_WGS84_land.csv`      | no      | Cell -> country (a border cell has several rows).          |
+| `raw/AVONET_Raw_Data.csv`                          | no      | Per specimen, the species name in BirdLife (Species1), eBird (Species2) and BirdTree (Species3); only for `fetch-sounds.py`. From `ELEData/TraitData`. |
 
 ## Output files (`public/data/`)
 
@@ -84,6 +85,43 @@ are left out.
 ### `world-50m.json`
 
 Copy of `world-atlas/countries-50m.json` (TopoJSON), for land and border outlines.
+
+### `sounds.json`
+
+Built separately by `scripts/fetch-sounds.py` (Python 3, standard library only), not by
+`npm run data`, because it queries the [xeno-canto API v3](https://xeno-canto.org/explore/api):
+
+```sh
+export XENO_CANTO_API_KEY=...                       # your key; never commit it
+python3 scripts/fetch-sounds.py --test "Passer domesticus"   # check the API answer
+python3 scripts/fetch-sounds.py --limit 20          # first 20 species
+python3 scripts/fetch-sounds.py                     # all species (about 4-5 hours)
+python3 scripts/fetch-sounds.py --offline           # rebuild the outputs from the cache only
+```
+
+For each species (`Species1`) it searches `gen:<genus> sp:<epithet>`. If no recording is usable
+it tries the eBird and BirdTree names (from `raw/AVONET_Raw_Data.csv`). It keeps recordings that
+are identified, downloadable (restricted ones have no file) and rated A–C, then picks: the best
+quality, then a song before a call, a length of 5–30 s if possible, then the most recently
+uploaded. (Quality comes first so that one poor song never beats many good calls, which is common
+for birds that rarely sing, such as raptors.)
+One request at a time, 1 s apart, with retries. The answers are cached in `raw/xeno-canto/`, so
+the script can be stopped and run again to continue.
+
+`sounds.json` holds links only (the mp3 files are not downloaded), keyed by `Species1`:
+
+```json
+{ "Passer domesticus": { "xc_id": "…", "file": "https://xeno-canto.org/…/download",
+  "sono": { "small": "…", "med": "…", "large": "…" }, "type": "song", "quality": "A",
+  "length": 12, "recordist": "…", "license": { "url": "…", "name": "CC BY-NC-SA 4.0" },
+  "country": "…", "matched_name": "Passer domesticus", "page": "https://xeno-canto.org/…" } }
+```
+
+`length` is in seconds. Every recording has its own licence: show the recordist and licence with
+it. The script also writes `sounds-report.txt` (chosen recording a song, a call, or none) and
+`sounds-unmatched.csv` (species without a usable recording, and the names tried) in `data/`.
+The report counts the type of the *chosen* recording: a species counted as "call" may have a
+song of lower quality.
 
 ## In the browser
 

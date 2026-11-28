@@ -25,10 +25,277 @@
       </div>
     </header>
 
-    <main class="wrap">
+    <main class="wrap about">
       <div class="pagehead">
         <h1>About</h1>
+        <p class="lede">
+          AVONET Explorer is an interactive website to explore the shape, ecology and geography of
+          the 11,009 bird species in the AVONET dataset: how beaks, wings, legs and body mass vary
+          across the world, between groups of birds, and between individual species.
+        </p>
       </div>
+
+      <section>
+        <h2>The project</h2>
+        <div class="project">
+          <div>
+            <p>
+              Made for the course
+              <a target="_blank" rel="noopener noreferrer" href="https://www.ua.pt/en/uc/6495"
+                ><b>44156 Information Visualization</b></a
+              >
+              (Visualização de Informação) of the Master's in Informatics Engineering, 2026/27, at
+              the Department of Electronics, Telecommunications and Informatics (DETI) of the
+              University of Aveiro.
+            </p>
+            <p>
+              The assignment was to build an interactive website for the visual exploration of a
+              real dataset, with at least three distinct views made with d3.js and following
+              Shneiderman's mantra: overview first, zoom and filter, then details on demand. Our
+              dataset is AVONET, and we planned the views with prototypes before writing the code.
+            </p>
+            <ul class="people">
+              <li>Gonçalo Silva <span>115950</span></li>
+              <li>Ivan Horoshko <span>120603</span></li>
+            </ul>
+            <p>
+              Source code:
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://github.com/ivan-horoshko/AVONET_Explorer"
+              >
+                github.com/ivan-horoshko/AVONET_Explorer</a
+              >
+            </p>
+          </div>
+          <img class="ua-logo" src="./images/ua-logo.png" alt="Universidade de Aveiro" />
+        </div>
+      </section>
+
+      <section>
+        <h2>Data</h2>
+        <dl class="sources">
+          <dt>Bird traits</dt>
+          <dd>
+            AVONET: beak, wing, tail, leg and mass measurements, ecology and migration of every bird
+            species, averaged from 90,371 measurement records of museum specimens and live birds.
+            Tobias, J. A. et al. (2022). AVONET: morphological, ecological and geographical data for
+            all birds. <i>Ecology Letters</i>, 25, 581–597.
+            <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/ele.13898"
+              >doi:10.1111/ele.13898</a
+            >
+          </dd>
+          <dt>Ranges</dt>
+          <dd>
+            BirdLife International species distribution maps (2019), as provided in the AVONET data
+            package: the presence of each species in the 19,561 land cells of a 1° equal-area
+            (Behrmann) grid, with the country of each cell.
+          </dd>
+          <dt>World outlines</dt>
+          <dd>
+            <a target="_blank" rel="noopener noreferrer" href="https://www.naturalearthdata.com"
+              >Natural Earth</a
+            >
+            (public domain), via
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://github.com/topojson/world-atlas"
+              >world-atlas</a
+            >.
+          </dd>
+          <dt>Photos</dt>
+          <dd>
+            <a target="_blank" rel="noopener noreferrer" href="https://avicommons.org/"
+              >Avicommons</a
+            >: one photo for 9,205 species, matched by scientific name. Each photo has its own
+            Creative Commons licence; the photographer and licence are shown with it.
+          </dd>
+          <dt>Sounds</dt>
+          <dd>
+            <a target="_blank" rel="noopener noreferrer" href="https://xeno-canto.org">xeno-canto</a
+            >: one recording per species, chosen with the xeno-canto API. Each recording has its own
+            Creative Commons licence; the recordist and licence are shown with it.
+          </dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>From the original files to the website</h2>
+        <p>
+          The original files are made for analysis software, not for a website: the range table
+          alone has 3.4 million rows (150 MB) and repeats the name of a species once for every grid
+          cell it lives in. A script (<code>scripts/prepare-data.js</code>), run once, rewrites the
+          data into smaller files that hold the same information. Here is what changed, following
+          one species, the house sparrow (<i>Passer domesticus</i>).
+        </p>
+
+        <h3>1. Ranges: one row per species and cell → one list of cells per species</h3>
+        <div class="before-after">
+          <div>
+            <p class="ba-label">Before: <code>AllSpeciesBirdLifeMaps2019.csv</code></p>
+            <pre>
+"254328",254328,"Passer domesticus",30141
+"254329",254329,"Passer domesticus",30500
+"254330",254330,"Passer domesticus",30501
+…</pre>
+            <p>4,471 rows for the sparrow, 3.4 million in total (150 MB).</p>
+          </div>
+          <div>
+            <p class="ba-label">After: <code>ranges.bin</code> and <code>rangeOffsets</code></p>
+            <pre>
+ranges.bin, from entry 2,186,503:
+7242, 7353, 7354, …
+
+rangeOffsets[6526] = 2,186,503  (start)
+rangeOffsets[6527] = 2,190,974  (next species)</pre>
+            <p>
+              The sparrow's 4,471 cell numbers, one after the other; all species together take 6.7
+              MB. The name is no longer repeated, and each cell is a small number (its position in
+              the grid list) instead of a WorldID.
+            </p>
+            <p>
+              <code>ranges.bin</code> holds only numbers, species after species, in the same order
+              as in <code>species.json</code>. A list in <code>species.json</code>,
+              <code>rangeOffsets</code>, says where each species' part starts, like a table of
+              contents: the sparrow (species 6526) owns the entries from 2,186,503 up to just before
+              the next species' start, 2,190,974.
+            </p>
+          </div>
+        </div>
+
+        <h3>2. Grid cells: a map file → a simple list</h3>
+        <div class="before-after">
+          <div>
+            <p class="ba-label">
+              Before: grid shapefile and <code>CountryBehrmannMeterGrid.csv</code>
+            </p>
+            <pre>"Portugal7","Portugal",43732</pre>
+            <p>
+              19,561 polygons in a GIS format, and a separate table of countries with one row per
+              country of a cell.
+            </p>
+          </div>
+          <div>
+            <p class="ba-label">After: <code>cells.json</code></p>
+            <pre>
+cell 12593: west −9, south 36.38,
+north 37.32, Portugal</pre>
+            <p>
+              Only what is drawn: the cells are 1° wide, so a west edge and a south and north edge
+              are enough to draw one, plus its countries. Cell 12593 is WorldID 43732.
+            </p>
+          </div>
+        </div>
+
+        <h3>3. Traits: one row per species → one list per trait</h3>
+        <div class="before-after">
+          <div>
+            <p class="ba-label">Before: <code>AVONET1_BirdLife.csv</code></p>
+            <pre>
+9910,Passer domesticus,Passeridae,
+Passeriformes,AVIBASE-240E3390,
+25,12,13,0,8,13.5,9.1,6.3,7.4,17.9,
+74.9,20.4,54.4,27.3,57.2,26.5,…</pre>
+            <p>37 columns per species, many of them not used by the site.</p>
+          </div>
+          <div>
+            <p class="ba-label">After: <code>species.json</code></p>
+            <pre>
+name:       [… "Passer domesticus" …]
+mass:       [… 26.5 …]
+wingLength: [… 74.9 …]</pre>
+            <p>
+              Only the columns the site uses, with readable names (<code>Beak.Length_Culmen</code> →
+              <code>beakLengthCulmen</code>). The sparrow is position 6526 in every list.
+            </p>
+          </div>
+        </div>
+
+        <h3>In the browser</h3>
+        <p>
+          When the page loads, these lists are joined back into one object per species (<code
+            >{ name, mass, …, cells }</code
+          >) and one per cell. Each cell also gets the list of the species that live in it (cell
+          12593: 154 species, the sparrow among them), which is what the Map needs.
+        </p>
+        <p>
+          Photos and sounds are looked up separately: the photo list is matched to AVONET by
+          scientific name, and a second script (<code>scripts/fetch-sounds.py</code>) asks
+          xeno-canto for one recording per species, trying the eBird and BirdTree names of a species
+          when its BirdLife name gives no result. Only links are stored; the files stay on their
+          sites.
+        </p>
+      </section>
+
+      <section>
+        <h2>How to read the views</h2>
+        <p>
+          The explorer follows Shneiderman's mantra:
+          <i>overview first, zoom and filter, then details on demand</i>.
+        </p>
+        <ul>
+          <li>
+            <b>Overview: Map.</b> The average of the chosen trait over the species in each 1° cell.
+          </li>
+          <li>
+            <b>Zoom and filter: Groups and the filters.</b> Box plots of the trait for each group of
+            birds (diet, lifestyle, habitat, migration…), and filters on the species shown.
+          </li>
+          <li>
+            <b>Details on demand: Compare, the Cell and Species panels and the tooltips.</b> Up to
+            three species side by side, the species of a cell, and the card of a species.
+          </li>
+        </ul>
+        <p>
+          Each view has a <b>?</b> that explains its chart: for example percentiles in the star
+          plot, the 5th–95th percentile whiskers of the box plots, and which species are drawn as
+          dots.
+        </p>
+      </section>
+
+      <section>
+        <h2>Limitations</h2>
+        <ul>
+          <li>
+            Every value is a species average: the variation between individuals, sexes and
+            populations is not shown.
+          </li>
+          <li>868 species have traits estimated from a related species (marked in the app).</li>
+          <li>
+            Range maps are approximate, and a 1° cell only says the species occurs somewhere in it.
+          </li>
+          <li>Groups with more than 250 species show a sample of them as dots.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Use of AI</h2>
+        <p>
+          We used Claude (Anthropic) as a programming assistant to write and review parts of the
+          code (the data scripts and some of the views and components), to check the data
+          processing, and to help with the wording of explanations. We designed the website, made
+          the decisions, and reviewed and tested all of the code and text.
+        </p>
+      </section>
+
+      <section>
+        <h2>Software</h2>
+        <p>
+          <a target="_blank" rel="noopener noreferrer" href="https://d3js.org">d3.js</a> v7 for the
+          charts and maps,
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://github.com/topojson/topojson-client"
+            >topojson-client</a
+          >
+          for the world outlines, and
+          <a target="_blank" rel="noopener noreferrer" href="https://vitejs.dev">Vite</a> to build
+          the site.
+        </p>
+      </section>
     </main>
   </body>
 </html>

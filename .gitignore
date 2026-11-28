@@ -10,3 +10,9 @@ data/raw/
 .idea/
 .DS_Store
 *.log
+
+# Python
+__pycache__/
+
+# Secrets (e.g. the xeno-canto API key): never commit
+.env
