@@ -54,7 +54,8 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
             <p><b>Log scale.</b> Equal distances on the axis mean equal ratios (×2, ×10), so small
             and large values both stay readable. Untick it for a linear axis, where a few large
             values can squash the rest.</p>
-            <p><b>Interact.</b> Click a row to filter by that group, click a dot to see the
+            <p><b>Interact.</b> Point at a row (an empty part of it, or the mean or median) for the
+            group's statistics, or at a dot for that species. Click a row to filter by that group, click a dot to see the
             species, and click it again (or press Esc) to deselect.</p>
           </div>
         </span>
@@ -316,17 +317,8 @@ function drawBoxPlots(chart, width, groups, options) {
     .attr('width', (d) => Math.max(2, x(d.q3) - x(d.q1)))
     .attr('height', boxHeight)
     .attr('rx', 4)
-    .on('mousemove', (event, d) =>
-      showTooltip(
-        event,
-        `<b>${d.name}</b> · ${d3.format(',')(d.n)} species<br>
-         Mean ${withUnit(d.mean, unit)} · median ${withUnit(d.median, unit)}<br>
-         Middle 50%: ${withUnit(d.q1, unit)} – ${withUnit(d.q3, unit)}`,
-      ),
-    )
-    .on('mouseleave', hideTooltip)
 
-  // Median line and mean diamond (the mouse passes through them to the box, see CSS).
+  // Median line and mean diamond (their mouse targets are added further down, above the dots).
   rows
     .append('line')
     .attr('class', 'median')
@@ -376,6 +368,40 @@ function drawBoxPlots(chart, width, groups, options) {
       // Clicking the selected species again deselects it.
       if (d.species.id === selectedSpecies) onDeselect()
       else onDotClick(d.species.id)
+    })
+
+  // Invisible targets on the median line and the mean diamond, above the dots' hit circles, so
+  // the group's statistics can be reached even in a row full of dots.
+  rows
+    .append('rect')
+    .attr('class', 'stat-hit')
+    .attr('x', (d) => x(d.median) - 5)
+    .attr('width', 10)
+    .attr('height', boxHeight)
+  rows
+    .append('circle')
+    .attr('class', 'stat-hit')
+    .attr('cx', (d) => x(d.mean))
+    .attr('cy', middle)
+    .attr('r', 9)
+
+  // The group's statistics show anywhere on its row except over a species dot (which shows that
+  // species instead). The events of everything in the row reach the row itself.
+  rows
+    .on('mousemove', function (event, d) {
+      const overDot = event.target.classList.contains('dot-hit')
+      d3.select(this).classed('stats-shown', !overDot)
+      if (overDot) return
+      showTooltip(
+        event,
+        `<b>${d.name}</b> · ${d3.format(',')(d.n)} species<br>
+         Mean ${withUnit(d.mean, unit)} · median ${withUnit(d.median, unit)}<br>
+         Middle 50%: ${withUnit(d.q1, unit)} – ${withUnit(d.q3, unit)}`,
+      )
+    })
+    .on('mouseleave', function () {
+      d3.select(this).classed('stats-shown', false)
+      hideTooltip()
     })
 
   // The species selected in Details › Species, circled in its group.

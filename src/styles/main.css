@@ -875,7 +875,8 @@ body.app .topbar-in {
   stroke-width: 1.5;
 }
 
-/* The median and mean are drawn on top of the box; the mouse passes through them to the box. */
+/* The median and mean are drawn on top of the box; the mouse passes through them (their
+   targets, .stat-hit, are added later, above the dots). */
 .boxplot .median {
   stroke: var(--a);
   stroke-width: 4;
@@ -887,6 +888,16 @@ body.app .topbar-in {
   stroke: var(--surface);
   stroke-width: 1.5;
   pointer-events: none;
+}
+
+.boxplot .stat-hit {
+  fill: transparent;
+}
+
+/* The box whose statistics are in the tooltip. */
+.boxplot .row.stats-shown .box {
+  stroke: var(--ink);
+  stroke-width: 2;
 }
 
 .boxplot .selected {
