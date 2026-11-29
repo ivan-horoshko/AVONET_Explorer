@@ -1,18 +1,64 @@
 // Labels and units for the fields of data.species shown in the interface.
 
 // Morphological traits, in the order they are listed in the menus and the species card.
+// `help` is the definition from the "Metadata" sheet of AVONET1_Birdlife.xlsx (AVONET data,
+// Tobias et al. 2022), shown by the "?" of the Trait menu.
 export const TRAITS = {
-  beakLengthCulmen: { label: 'Beak length (culmen)', unit: 'mm' },
-  beakLengthNares: { label: 'Beak length (nares)', unit: 'mm' },
-  beakWidth: { label: 'Beak width', unit: 'mm' },
-  beakDepth: { label: 'Beak depth', unit: 'mm' },
-  wingLength: { label: 'Wing length', unit: 'mm' },
-  secondary1: { label: 'Secondary length', unit: 'mm' },
-  kippsDistance: { label: "Kipp's distance", unit: 'mm' },
-  handWingIndex: { label: 'Hand-wing index', unit: '' },
-  tailLength: { label: 'Tail length', unit: 'mm' },
-  tarsusLength: { label: 'Tarsus length', unit: 'mm' },
-  mass: { label: 'Body mass', unit: 'g' },
+  beakLengthCulmen: {
+    label: 'Beak length (culmen)',
+    unit: 'mm',
+    help: 'Length from the tip of the beak to the base of the skull.',
+  },
+  beakLengthNares: {
+    label: 'Beak length (nares)',
+    unit: 'mm',
+    help: 'Length from the anterior edge of the nostrils to the tip of the beak.',
+  },
+  beakWidth: {
+    label: 'Beak width',
+    unit: 'mm',
+    help: 'Width of the beak at the anterior edge of the nostrils.',
+  },
+  beakDepth: {
+    label: 'Beak depth',
+    unit: 'mm',
+    help: 'Depth of the beak at the anterior edge of the nostrils.',
+  },
+  wingLength: {
+    label: 'Wing length',
+    unit: 'mm',
+    help: 'Length from the carpal joint (bend of the wing) to the tip of the longest primary on the unflattened wing.',
+  },
+  secondary1: {
+    label: 'Secondary length',
+    unit: 'mm',
+    help: "Length from the carpal joint (bend of the wing) to the tip of the first secondary, the outermost secondary next to the innermost primary feather. Roughly wing length minus Kipp's distance.",
+  },
+  kippsDistance: {
+    label: "Kipp's distance",
+    unit: 'mm',
+    help: 'Length from the tip of the first secondary feather to the tip of the longest primary.',
+  },
+  handWingIndex: {
+    label: 'Hand-wing index',
+    unit: '',
+    help: "100 × Kipp's distance / wing length, i.e. Kipp's distance corrected for wing size.",
+  },
+  tailLength: {
+    label: 'Tail length',
+    unit: 'mm',
+    help: 'Distance between the tip of the longest tail feather (rectrix) and the point where the two central rectrices protrude from the skin.',
+  },
+  tarsusLength: {
+    label: 'Tarsus length',
+    unit: 'mm',
+    help: 'Length of the tarsus (lower leg) from the posterior notch between tibia and tarsus to the end of the last scale of the acrotarsium (at the bend of the foot).',
+  },
+  mass: {
+    label: 'Body mass',
+    unit: 'g',
+    help: 'Body mass as a species average, including both males and females.',
+  },
 }
 
 // The dataset codes migration as 1, 2, 3.

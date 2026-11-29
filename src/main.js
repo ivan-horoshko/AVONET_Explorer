@@ -10,6 +10,7 @@ import { createFilters } from './components/filters.js'
 import { createComparisonList } from './components/comparisonList.js'
 import { TRAITS, traitLabel } from './data/fields.js'
 import { matchesFilters } from './data/filters.js'
+import { helpButton } from './components/help.js'
 import * as mapView from './views/mapView.js'
 import * as groupView from './views/groupView.js'
 import * as compareView from './views/compareView.js'
@@ -82,6 +83,27 @@ loadData()
     for (const key of Object.keys(TRAITS)) traitSelect.add(new Option(traitLabel(key), key))
     traitSelect.value = state.get().trait
     traitSelect.addEventListener('change', () => state.set({ trait: traitSelect.value }))
+
+    // "?" of the Trait menu: what the chosen trait measures, and the others folded below.
+    document
+      .querySelector('#trait-head')
+      .insertAdjacentHTML('beforeend', helpButton('trait-help', 'About the traits', ''))
+    const traitHelpBox = document.querySelector('#trait-help')
+    const definition = (key) => `<p><strong>${TRAITS[key].label}:</strong> ${TRAITS[key].help}</p>`
+    let helpTrait = null
+    const traitHelp = {
+      update({ trait }) {
+        if (trait === helpTrait) return
+        helpTrait = trait
+        const others = Object.keys(TRAITS).filter((key) => key !== trait)
+        traitHelpBox.innerHTML = `${definition(trait)}
+          <details>
+            <summary>The other traits (${others.length})</summary>
+            ${others.map(definition).join('')}
+          </details>
+          <p class="source">Species averages; definitions from the AVONET dataset.</p>`
+      },
+    }
 
     const filters = createFilters(
       document.querySelector('#filters'),
@@ -180,6 +202,7 @@ loadData()
     }
 
     const parts = [
+      traitHelp,
       filters,
       counts,
       comparisonList,
