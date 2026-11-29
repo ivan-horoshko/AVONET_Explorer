@@ -1,4 +1,4 @@
 xeno-canto sounds for 11009 AVONET species
-  chosen recording is a song: 6838
-  chosen recording is a call: 1422  (no song, or no song as good)
-  no usable recording:        484  (see data/sounds-unmatched.csv)
+  chosen recording is a song: 8430
+  chosen recording is a call: 1951  (no song, or no song as good)
+  no usable recording:        628  (see data/sounds-unmatched.csv)
