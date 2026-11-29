@@ -169,6 +169,16 @@ loadData()
       },
     }
 
+    // Clicking a cell on the map brings the Cell tab to the front (e.g. after opening a species
+    // from the list of the previous cell). Other state changes leave the open tab alone.
+    let shownCell = state.get().selectedCell
+    const cellTab = {
+      update({ selectedCell }) {
+        if (selectedCell !== shownCell && selectedCell != null) detailTabs.select('cell')
+        shownCell = selectedCell
+      },
+    }
+
     const parts = [
       filters,
       counts,
@@ -179,6 +189,7 @@ loadData()
       speciesPanel,
       map,
       cellPanel,
+      cellTab,
     ]
     for (const part of parts) {
       state.subscribe(part.update)
