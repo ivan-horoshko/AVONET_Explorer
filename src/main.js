@@ -2,6 +2,7 @@
 // every part of the page and connects them through the shared state.
 import { loadData } from './data/load.js'
 import { createState, MAX_COMPARED } from './state.js'
+import { loadSaved, save } from './utils/session.js'
 import { createTabs } from './components/tabs.js'
 import { createSearch } from './components/search.js'
 import { createCellPanel } from './panels/cellPanel.js'
@@ -18,22 +19,31 @@ import * as compareView from './views/compareView.js'
 // The tabs work even while the data is loading. The open view is also written on the workspace
 // (data-tab="map" | "groups" | "compare") so the CSS can show sidebar parts only for some views.
 const workspace = document.querySelector('.workspace')
-const detailTabs = createTabs(document.querySelector('#detail-tabs'))
-createTabs(document.querySelector('#view-tabs'), (name) => {
+// The open tabs and the choices made are remembered for a page refresh (utils/session.js).
+const saved = loadSaved()
+const detailTabs = createTabs(document.querySelector('#detail-tabs'), (name) =>
+  save({ detailTab: name }),
+)
+const viewTabs = createTabs(document.querySelector('#view-tabs'), (name) => {
   workspace.dataset.tab = name
+  save({ viewTab: name })
 })
+if (saved.viewTab) viewTabs.select(saved.viewTab)
+if (saved.detailTab) detailTabs.select(saved.detailTab)
 
 loadData()
   .then((data) => {
     const state = createState({
-      trait: 'handWingIndex', // trait chosen in the sidebar
-      filters: {}, // "Species shown" filters, e.g. { migration: 3 } (see data/filters.js)
-      selectedSpecies: null, // id of the species shown in Details › Species
+      trait: TRAITS[saved.trait] ? saved.trait : 'handWingIndex', // chosen in the sidebar
+      filters: saved.filters ?? {}, // "Species shown" filters, e.g. { migration: 3 } (see data/filters.js)
+      // id of the species shown in Details › Species
+      selectedSpecies: data.species[saved.selectedSpecies] ? saved.selectedSpecies : null,
       // Species in the comparison, up to MAX_COMPARED: [{ id, slot }]. The slot (0, 1, 2) is the
       // species' colour; it keeps it until removed.
-      compared: [],
+      compared: (saved.compared ?? []).filter((c) => data.species[c.id]).slice(0, MAX_COMPARED),
       compareLayout: savedLayout(), // 'expanded' or 'grid' (sidebar › Layout)
-      selectedCell: null, // id of the map cell clicked in the Map view
+      // id of the map cell clicked in the Map view
+      selectedCell: data.cells[saved.selectedCell] ? saved.selectedCell : null,
     })
 
     // Selecting a species (from the search or a dot in Groups) also opens the Species tab.
@@ -201,6 +211,13 @@ loadData()
       },
     }
 
+    // Save the choices on every change, for a page refresh.
+    const remember = {
+      update({ trait, filters, selectedSpecies, compared, selectedCell }) {
+        save({ trait, filters, selectedSpecies, compared, selectedCell })
+      },
+    }
+
     const parts = [
       traitHelp,
       filters,
@@ -213,6 +230,7 @@ loadData()
       map,
       cellPanel,
       cellTab,
+      remember,
     ]
     for (const part of parts) {
       state.subscribe(part.update)

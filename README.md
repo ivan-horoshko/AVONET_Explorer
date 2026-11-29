@@ -77,14 +77,19 @@ AVONET_Explorer/
     │   ├── groupView.js     # Groups tab (trait across groups)
     │   └── compareView.js   # Compare tab (species comparison)
     ├── utils/
-    │   └── format.js        # Number and unit formatting
+    │   ├── format.js        # Number and unit formatting
+    │   ├── session.js       # Remembers the choices for a page refresh
+    │   ├── photo.js         # Species photos (Avicommons) and their credit line
+    │   └── sound.js         # Species sound player (xeno-canto) and its credit line
     └── styles/
         ├── variables.css    # Colours, fonts and sizes
+        ├── theme.css        # Visual style on top of the layout
         └── main.css         # Page and component styles
 ```
 
 ## External code and libraries
 
+- Icons (`public/icons/`): [Icons8](https://icons8.com).
 - [d3.js](https://d3js.org) v7: scales, axes, statistics and drawing.
 - [topojson-client](https://github.com/topojson/topojson-client) and
   [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth): map outlines.
