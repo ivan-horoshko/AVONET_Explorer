@@ -157,6 +157,36 @@
             <line x1="12.5" y1="4" x2="12.5" y2="16" />
           </svg>
         </button>
+        <!-- Shown only while the panel is closed: open it directly on one of its tabs. -->
+        <div class="details-rail">
+          <button
+            type="button"
+            data-open-tab="cell"
+            title="Show the Cell tab"
+            aria-label="Show the Cell tab"
+          >
+            <span
+              class="tab-icon"
+              aria-hidden="true"
+              style="-webkit-mask-image: url(./icons/grid.png); mask-image: url(./icons/grid.png)"
+            ></span>
+          </button>
+          <button
+            type="button"
+            data-open-tab="species"
+            title="Show the Species tab"
+            aria-label="Show the Species tab"
+          >
+            <span
+              class="tab-icon"
+              aria-hidden="true"
+              style="
+                -webkit-mask-image: url(./icons/hummingbird.png);
+                mask-image: url(./icons/hummingbird.png);
+              "
+            ></span>
+          </button>
+        </div>
         <div class="tabs" role="tablist" id="detail-tabs">
           <button role="tab" data-tab="cell" aria-selected="true">
             <span

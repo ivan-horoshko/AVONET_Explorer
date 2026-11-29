@@ -2,6 +2,8 @@
 // - automatically, when a map cell or a species is selected: show(tab). It then closes again
 //   once both selections are cleared.
 // - with its toggle button. It then stays open until the button hides it.
+// - with the Cell or Species icon under the button (while closed), on that tab; it then stays
+//   open like with the button.
 // Whether it is open, and how it was opened, is remembered for a page refresh.
 import { loadSaved, save } from '../utils/session.js'
 
@@ -27,6 +29,14 @@ export function createDetailsPanel(workspace, toggle, tabs) {
   }
 
   toggle.addEventListener('click', () => set(!open, !open))
+
+  // The icons under the button while the panel is closed: open it on that tab.
+  for (const button of toggle.parentElement.querySelectorAll('[data-open-tab]')) {
+    button.addEventListener('click', () => {
+      tabs.select(button.dataset.openTab)
+      set(true, true) // opened by the user, like with the button
+    })
+  }
   render()
 
   return {
