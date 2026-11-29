@@ -511,6 +511,12 @@ select:focus-visible {
   cursor: pointer;
 }
 
+/* The column under the mouse gets a light tint over its whole height, so it is clear which bar
+   a click will pick, even when the bar itself is only a few pixels tall. */
+#hist .bar-hit:hover {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
 #hist .bin:hover .bar {
   fill: var(--ink-2);
 }
