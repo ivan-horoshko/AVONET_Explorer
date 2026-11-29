@@ -225,8 +225,8 @@ export function create(container, data, state) {
       baseCtx.stroke(p)
     })
 
-    baseCtx.lineWidth = 0.5 / k
-    baseCtx.strokeStyle = 'rgba(255,255,255,0.55)'
+    baseCtx.lineWidth = 0.9 / k
+    baseCtx.strokeStyle = '#fff'
     baseCtx.stroke(bordersPath)
     baseCtx.stroke(landPath) // coastlines: the same line as the borders inside the countries
     baseCtx.restore()

@@ -1233,7 +1233,9 @@ body.app .topbar-in {
 .range-wrap canvas {
   display: block;
   width: 100%;
-  border-radius: 6px;
+  background: var(--surface); /* the sea, framed like the map of the Map view */
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   cursor: grab;
   touch-action: none;
 }
