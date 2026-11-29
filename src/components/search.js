@@ -80,7 +80,6 @@ export function createSearch(container, speciesList, { onPreview, onAdd }) {
   }
 
   function add(species) {
-    onPreview(species)
     onAdd(species)
     input.value = ''
     previewed = null

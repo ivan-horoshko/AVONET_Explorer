@@ -5,6 +5,7 @@ import { createState, MAX_COMPARED } from './state.js'
 import { loadSaved, save } from './utils/session.js'
 import { createTabs } from './components/tabs.js'
 import { createSearch } from './components/search.js'
+import { createDetailsPanel } from './components/detailsPanel.js'
 import { createCellPanel } from './panels/cellPanel.js'
 import { createSpeciesPanel } from './panels/speciesPanel.js'
 import { createFilters } from './components/filters.js'
@@ -30,6 +31,12 @@ const viewTabs = createTabs(document.querySelector('#view-tabs'), (name) => {
 })
 if (saved.viewTab) viewTabs.select(saved.viewTab)
 if (saved.detailTab) detailTabs.select(saved.detailTab)
+// The right panel: hidden until something is selected or its button is pressed.
+const detailsPanel = createDetailsPanel(
+  workspace,
+  document.querySelector('#details-toggle'),
+  detailTabs,
+)
 
 loadData()
   .then((data) => {
@@ -46,10 +53,11 @@ loadData()
       selectedCell: data.cells[saved.selectedCell] ? saved.selectedCell : null,
     })
 
-    // Selecting a species (from the search or a dot in Groups) also opens the Species tab.
+    // Selecting a species (search preview, comparison list, cell list or a dot in Groups) also
+    // opens the panel on the Species tab.
     function selectSpecies(id) {
       state.set({ selectedSpecies: id })
-      detailTabs.select('species')
+      detailsPanel.show('species')
     }
 
     function deselectSpecies() {
@@ -124,7 +132,12 @@ loadData()
 
     createSearch(document.querySelector('#search'), data.species, {
       onPreview: (species) => selectSpecies(species.id),
-      onAdd: (species) => addToComparison(species.id),
+      // Adding also selects the species, but does not open a hidden panel.
+      onAdd: (species) => {
+        state.set({ selectedSpecies: species.id })
+        detailTabs.select('species')
+        addToComparison(species.id)
+      },
     })
     const comparisonList = createComparisonList(
       document.querySelector('#comparison-list'),
@@ -148,21 +161,15 @@ loadData()
       onAdd: addToComparison,
     })
 
-    // Show/hide the sidebar and the details panel (both shown by default).
-    const workspace = document.querySelector('.workspace')
-    for (const [id, cls, name] of [
-      ['#sidebar-toggle', 'sidebar-hidden', 'sidebar'],
-      ['#details-toggle', 'details-hidden', 'details'],
-    ]) {
-      const toggle = document.querySelector(id)
-      toggle.addEventListener('click', () => {
-        const hidden = workspace.classList.toggle(cls)
-        toggle.setAttribute('aria-expanded', !hidden)
-        const label = `${hidden ? 'Show' : 'Hide'} ${name}`
-        toggle.setAttribute('aria-label', label)
-        toggle.title = label
-      })
-    }
+    // Show/hide the sidebar (shown by default).
+    const sidebarToggle = document.querySelector('#sidebar-toggle')
+    sidebarToggle.addEventListener('click', () => {
+      const hidden = workspace.classList.toggle('sidebar-hidden')
+      sidebarToggle.setAttribute('aria-expanded', !hidden)
+      const label = `${hidden ? 'Show' : 'Hide'} sidebar`
+      sidebarToggle.setAttribute('aria-label', label)
+      sidebarToggle.title = label
+    })
 
     // Esc clears the selected cell, unless a menu or text field is being used or a help popover
     // is open (Esc closes that first). Capture phase: runs before the popovers close themselves.
@@ -201,12 +208,12 @@ loadData()
       },
     }
 
-    // Clicking a cell on the map brings the Cell tab to the front (e.g. after opening a species
+    // Clicking a cell on the map opens the panel on the Cell tab (also after opening a species
     // from the list of the previous cell). Other state changes leave the open tab alone.
     let shownCell = state.get().selectedCell
     const cellTab = {
       update({ selectedCell }) {
-        if (selectedCell !== shownCell && selectedCell != null) detailTabs.select('cell')
+        if (selectedCell !== shownCell && selectedCell != null) detailsPanel.show('cell')
         shownCell = selectedCell
       },
     }
@@ -230,6 +237,7 @@ loadData()
       map,
       cellPanel,
       cellTab,
+      detailsPanel,
       remember,
     ]
     for (const part of parts) {
