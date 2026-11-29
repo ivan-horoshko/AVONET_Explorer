@@ -135,8 +135,10 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
   }
 
   function draw() {
-    const width = chart.node().clientWidth
-    if (width === 0) return // the Groups tab is hidden: nothing to draw yet
+    if (chart.node().clientWidth === 0) return // the Groups tab is hidden: nothing to draw yet
+    // The space inside the padding, so that the drawing is exactly as wide as it is shown.
+    const { paddingLeft, paddingRight } = getComputedStyle(chart.node())
+    const width = chart.node().clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
     chart.selectAll('*').remove()
 
     const groupKey = groupSelect.property('value')
@@ -219,11 +221,17 @@ function drawBoxPlots(chart, width, groups, options) {
   // 1. SVG and inner area (the usual d3 margin convention).
   const innerWidth = width - margin.left - margin.right
   const innerHeight = groups.length * rowHeight
+  const height = innerHeight + margin.top + margin.bottom
+  // While a side panel slides, the chart is not redrawn yet (see onResize): the viewBox makes
+  // the drawing stretch horizontally with the available width until the sharp redraw. The height
+  // stays fixed, so the rows do not move.
   const svg = chart
     .append('svg')
     .attr('class', 'boxplot')
-    .attr('width', width)
-    .attr('height', innerHeight + margin.top + margin.bottom)
+    .attr('width', '100%')
+    .attr('height', height)
+    .attr('viewBox', `0 0 ${width} ${height}`)
+    .attr('preserveAspectRatio', 'none')
     // A click on the bare SVG (outside the rows) deselects the species. Clicks that bubble up
     // from a row or a dot have another target, so they are ignored here.
     .on('click', (event) => {
