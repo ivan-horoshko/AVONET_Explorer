@@ -62,6 +62,7 @@ AVONET_Explorer/
     │   └── fields.js        # Labels and units of the species fields
     ├── components/
     │   ├── tabs.js          # Tab switching (views and details)
+    │   ├── detailsPanel.js  # Opens and closes the right (Details) panel
     │   ├── search.js        # Species search with suggestions and "+" (add to comparison)
     │   ├── help.js          # "?" buttons with a short explanation (Compare)
     │   ├── filters.js       # Sidebar › Species shown (Migration, Lifestyle, Diet)
