@@ -1,27 +1,34 @@
-/* CSS variables (taken from the prototype). Change colours, fonts and sizes here only.
+/* CSS variables. Change colours, fonts and sizes here only.
    Fonts are loaded from Google Fonts in each HTML <head>. */
 :root {
   color-scheme: light; /* light theme only */
 
-  --bg: #f7f8f6;
+  --bg: #f3f9f6;
   --surface: #ffffff;
-  --ink: #15201c; /* main text */
-  --ink-2: #4a5650; /* secondary text */
-  --muted: #7c8781;
-  --rule: #dfe4e0; /* borders and lines */
+  --ink: #16302a; /* main text */
+  --ink-2: #3e5750; /* secondary text */
+  --muted: #6c827b;
+  --rule: #d9eae1; /* borders and lines */
   --dot: #9aa5a0;
-  --chip: #eef2ef;
-  --box-fill: #e7f0fb;
+  --chip: #e4f4ec;
+  --box-fill: #d3f0e1;
 
-  /* Accent colours, also used for the compared species (always paired with a label/shape). */
+  /* The emerald greens of the interface, chosen to go with the yellow-green-blue scale of the map. */
+  --header: #1b8259; /* top bar */
+  --accent: #17734d; /* selected tab, main buttons, links */
+  --highlight: #edf8b1; /* marks the current page on the top bar (first colour of the map) */
+
+  /* Colours of the compared species (always paired with a label/shape). */
   --a: #2a78d6;
   --b: #eb6834;
   --ab: #1baf7a;
 
-  --display: 'Literata', Georgia, serif;
-  --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --brand-font: 400 22px 'Anton', 'Arial Narrow', sans-serif;
+  --display: 'Poppins', system-ui, sans-serif;
+  --body: 'Poppins', system-ui, sans-serif;
+  --mono: var(--body); /* numbers use the text font, with aligned digits */
 
   --max-width: 1180px;
   --radius: 10px;
+  --radius-control: 8px;
 }

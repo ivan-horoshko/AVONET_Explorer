@@ -235,7 +235,7 @@ body.app .topbar-in {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 360px; /* sidebar | views | details */
+  grid-template-columns: 300px minmax(0, 1fr) 360px; /* sidebar | views | details */
   grid-template-rows: minmax(0, 1fr);
   transition: grid-template-columns 0.25s ease; /* the side panels slide open and closed */
 }
@@ -248,7 +248,7 @@ body.app .topbar-in {
    re-wrap and the charts are not redrawn at every step) and fades out; the part that does not
    fit is cut off. Collapsed: only the toggle button stays visible in a narrow strip. */
 .sidebar > :not(.sidebar-toggle) {
-  min-width: calc(280px - 2 * 14px); /* open width minus the padding */
+  min-width: calc(300px - 2 * 14px - 16px); /* open width, padding and a scrollbar */
   transition: opacity 0.15s;
 }
 
@@ -272,7 +272,7 @@ body.app .topbar-in {
 }
 
 .workspace.details-hidden {
-  grid-template-columns: 280px minmax(0, 1fr) 44px;
+  grid-template-columns: 300px minmax(0, 1fr) 44px;
 }
 
 .workspace.sidebar-hidden.details-hidden {
@@ -357,6 +357,9 @@ body.app .topbar-in {
 /* ---------- Sidebar ---------- */
 .side-group {
   display: grid;
+  /* The column is as wide as the panel, never wider: otherwise a long input (with a larger
+     font) would push the "+" next to it out of the panel. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
 }
 
@@ -1289,4 +1292,17 @@ body.app .topbar-in {
 
 .legend-row .swatch {
   flex: none;
+}
+
+/* Icon before each tab name (public/icons, from Icons8). The PNG is used as a mask, so the icon
+   takes the colour of the tab's text: grey, or the selected colour, in any style. */
+.tab-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  background-color: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
 }

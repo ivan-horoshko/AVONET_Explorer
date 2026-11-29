@@ -1,9 +1,10 @@
 // Loads the files produced by `npm run data` (public/data/, see data/README.md) and turns them
 // into two simple lists for the views:
 //
-//   data.species[i] = { id, name, family, wingLength, …, cells, photo }
+//   data.species[i] = { id, name, family, wingLength, …, cells, photo, sound }
 //                       cells: where it occurs; photo: Avicommons entry, null until
-//                       data.photosLoaded resolves (and for species without one)
+//                       data.photosLoaded resolves (and for species without one);
+//                       sound: xeno-canto entry, null until data.loadSounds() resolves
 //   data.cells[c]   = { id, west, south, north, countries, species } species: who lives there
 //
 // `cells` and `species` are numbers (ids): data.cells[id] and data.species[id] give the objects.
@@ -48,6 +49,7 @@ export async function loadData() {
     for (const key of columnNames) s[key] = speciesFile.columns[key][i]
     s.cells = ranges.subarray(rangeOffsets[i], rangeOffsets[i + 1])
     s.photo = null // filled in by `photosLoaded`
+    s.sound = null // filled in by `loadSounds()`
     species.push(s)
   }
 
@@ -80,6 +82,20 @@ export async function loadData() {
       // Only borders shared by two countries (coastlines are already drawn by `land`).
       borders: mesh(topology, topology.objects.countries, (a, b) => a !== b),
     },
+  }
+  // Sounds (xeno-canto links, see utils/sound.js) are big too (6 MB): they are only downloaded
+  // the first time they are needed, when a species is shown.
+  let sounds = null
+  data.soundsReady = false
+  data.loadSounds = () => {
+    sounds ??= fetchOk('sounds.json')
+      .then((r) => r.json())
+      .catch(() => ({})) // no file: the app works, only without sounds
+      .then((bySpecies) => {
+        for (const s of species) s.sound = bySpecies[s.name] ?? null
+        data.soundsReady = true
+      })
+    return sounds
   }
   data.photosLoaded = photoFile.then((list) => {
     const bySciName = new Map(list.map((p) => [p.sciName, p]))

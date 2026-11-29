@@ -801,3 +801,70 @@ select:focus-visible {
   padding: 0;
   font-size: 12px;
 }
+
+/* Species tab › sound (xeno-canto): what it is, sonogram, player and credit. */
+.sound {
+  margin: 0 0 12px;
+}
+
+.sound-title {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+/* The sonogram is a button, like the photo: clicking it shows it bigger (.photo-dialog). */
+.sonogram-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.photo-dialog .sonogram-scroll {
+  width: min(900px, 86vw);
+  overflow-x: auto;
+}
+
+.photo-dialog .sonogram-large {
+  height: min(400px, 60vh);
+  max-width: none; /* wider than the dialog: it scrolls */
+  max-height: none;
+  margin: 0;
+}
+
+.sound-kind {
+  text-decoration: underline dotted; /* hover for what it means */
+  text-underline-offset: 3px;
+}
+
+.sound .sonogram {
+  display: block;
+  width: 100%;
+  height: 100px; /* a very wide image: show its beginning, at this height */
+  object-fit: cover;
+  object-position: left;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.sound audio {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-top: 6px;
+}
+
+.sound figcaption,
+.sound-note {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.sound figcaption a {
+  color: inherit;
+}

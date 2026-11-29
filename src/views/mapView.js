@@ -21,8 +21,8 @@ const SETTLE_MS = 120
 // Land without data (no species there, or none left after the filters).
 const NO_DATA = '#d3d8d5'
 
-// Sequential blue ramp, light to dark (7 classes, as in the reference design).
-const RAMP = ['#cddbff', '#a3b8f7', '#7d97ee', '#5872e0', '#4152cc', '#2e3492', '#1d1f66']
+// Sequential yellow - green - blue scale, light to dark, 7 classes (ColorBrewer "YlGnBu").
+const RAMP = ['#edf8b1', '#c7e9b4', '#7fcdbb', '#41b6c4', '#1d91c0', '#225ea8', '#0c2c84']
 
 /** [west, south, east, north] boxes for the "Jump to" menu. */
 const REGIONS = {

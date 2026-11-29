@@ -10,6 +10,7 @@ import { GROUPS, TRAITS, groupName, traitLabel } from '../data/fields.js'
 import { FILTERS, matchesFilters } from '../data/filters.js'
 import { showTooltip, hideTooltip } from '../components/tooltip.js'
 import { onResize } from '../components/resize.js'
+import { loadSaved, save } from '../utils/session.js'
 import { withUnit } from '../utils/format.js'
 
 const MAX_DOTS = 250 // species drawn as dots per group (all are used for the statistics)
@@ -79,9 +80,26 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
   for (const [key, { label }] of Object.entries(GROUPS)) {
     groupSelect.append('option').attr('value', key).text(label)
   }
-  groupSelect.on('change', draw)
-  sortSelect.on('change', draw)
-  logCheck.on('change', draw)
+  // Group by, Sort by and Log scale are restored after a page refresh (utils/session.js).
+  const saved = loadSaved().groups
+  if (saved && GROUPS[saved.group]) {
+    groupSelect.property('value', saved.group)
+    sortSelect.property('value', saved.sort)
+    logCheck.property('checked', saved.log)
+  }
+  const changed = () => {
+    save({
+      groups: {
+        group: groupSelect.property('value'),
+        sort: sortSelect.property('value'),
+        log: logCheck.property('checked'),
+      },
+    })
+    draw()
+  }
+  groupSelect.on('change', changed)
+  sortSelect.on('change', changed)
+  logCheck.on('change', changed)
 
   // Help popover next to Log scale: opens with the ? button, closes with Esc or a click elsewhere.
   const helpBtn = container.querySelector('#log-help-btn')

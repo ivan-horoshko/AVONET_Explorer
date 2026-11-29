@@ -4,6 +4,7 @@ import { showTooltip, hideTooltip } from '../components/tooltip.js'
 import { withUnit } from '../utils/format.js'
 import { MAX_COMPARED } from '../state.js'
 import { photoSources, photoUrl, credit } from '../utils/photo.js'
+import { soundFigure, soundNote, soundCredit, largeSonogram } from '../utils/sound.js'
 
 // The frame that takes the place of a photo, so the panel has the same layout for every species.
 // kind: 'loading' (photos still downloading), 'none' (this species has no photo) or 'error'.
@@ -42,26 +43,50 @@ function openPhoto(s) {
   dialog.showModal()
 }
 
+// The sonogram of the recording, enlarged in the same dialog. xeno-canto's colour sonogram
+// covers the whole recording and is about ten times wider than tall: shrunk to the dialog it
+// would be a thin strip, so it keeps a readable height and scrolls sideways.
+function openSonogram(s) {
+  dialog.innerHTML = `
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <figure>
+      <div class="sonogram-scroll" tabindex="0">
+        <img class="sonogram-large" alt="Sonogram of ${s.name}" src="${largeSonogram(s.sound)}">
+      </div>
+      <figcaption>Sonogram (spectrogram) of the whole recording: time runs from left to right,
+        pitch from bottom to top, and brighter is louder. Scroll sideways to see it all.<br>
+        <i>${s.name}</i> · ${soundCredit(s.sound)}</figcaption>
+    </figure>`
+  dialog.showModal()
+}
+
 export function createSpeciesPanel(container, data, { onAdd }) {
   // What the panel shows depends only on these. Any other change of the shared state (filters,
   // map cell, ...) leaves the panel alone, so the photo is not reloaded and does not flicker.
   let shownKey = null
+  let current = null // the last state, to redraw once the sounds have arrived
 
-  // Tooltip of the tags. The listeners are on the container (which is never replaced), so they
+  // Tooltip of the tags and of "Song" / "Call". The listeners are on the container (which is never replaced), so they
   // keep working after each new card is drawn.
   container.addEventListener('mousemove', (e) => {
-    const tag = e.target.closest('.tags [data-tip]')
+    const tag = e.target.closest('[data-tip]')
     if (tag) showTooltip(e, `<b>${tag.textContent}</b><br>${tag.dataset.tip}`)
     else hideTooltip()
   })
   container.addEventListener('mouseleave', hideTooltip)
 
   function update(state) {
+    current = state
+    // The first time a species is shown, download the sounds, then draw the panel again.
+    if (state.selectedSpecies !== null && !data.soundsReady) {
+      data.loadSounds().then(() => update(current))
+    }
     const species = state.selectedSpecies === null ? null : data.species[state.selectedSpecies]
     const key = JSON.stringify([
       state.selectedSpecies,
       species?.photo?.key ?? null, // the photo can arrive after the panel was first drawn
       data.photosReady,
+      data.soundsReady,
       state.trait,
       state.compared.map((c) => c.id),
     ])
@@ -120,13 +145,24 @@ export function createSpeciesPanel(container, data, { onAdd }) {
          </figure>`
       : placeholder(data.photosReady ? 'none' : 'loading')
 
+    // The sound: a player, or a line saying why there is none.
+    const sound = !data.soundsReady
+      ? soundNote('Loading sound…')
+      : s.sound
+        ? soundFigure(s.sound, s)
+        : soundNote('No recording available on xeno-canto.')
+    // Redrawing the card of the same species (another trait, added to the comparison) must not
+    // stop a recording that is playing: the old player is kept.
+    const player = container.querySelector(`.sound[data-species="${s.id}"]`)
+
     container.innerHTML = `
       <p class="kicker">${s.family} · ${s.order}</p>
       <h3 class="species-name">${s.name}</h3>
       <div class="tags">${tags}</div>
-      ${figure}
       <button type="button" class="btn small" id="add-to-comparison"
         ${inComparison || full ? 'disabled' : ''}>${buttonText}</button>
+      ${figure}
+      ${sound}
       <p class="range">${
         s.cells.length
           ? `Range: ${s.cells.length.toLocaleString('en-GB')} grid cells`
@@ -137,6 +173,21 @@ export function createSpeciesPanel(container, data, { onAdd }) {
         <tbody>${rows}</tbody>
       </table>
       ${s.inferred ? '<p class="note">Traits estimated from a related species.</p>' : ''}`
+
+    const newPlayer = container.querySelector('.sound')
+    if (player) {
+      newPlayer.replaceWith(player)
+    } else if (data.soundsReady && s.sound) {
+      newPlayer.dataset.species = s.id
+      newPlayer.querySelector('.sonogram-open')?.addEventListener('click', () => openSonogram(s))
+      newPlayer.querySelector('audio').addEventListener('error', (e) => {
+        e.target.insertAdjacentHTML(
+          'afterend',
+          '<p class="sound-note">The recording could not be loaded.</p>',
+        )
+        e.target.remove()
+      })
+    }
 
     // If the image cannot be loaded, swap the figure (and its credit) for the placeholder.
     container.querySelector('.photo img')?.addEventListener('error', (e) => {
