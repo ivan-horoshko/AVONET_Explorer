@@ -1,5 +1,5 @@
 /* The visual style on top of the layout (main.css, explore.css): header, headings, controls, the
-   floating map controls and legend, and the colours of the box plot. Loaded after those files;
+   map controls and legend, and the colours of the box plot. Loaded after those files;
    `:root` in front of a selector lets it win over the same selector there. */
 
 :root {
@@ -132,43 +132,26 @@
   color: var(--accent);
 }
 
-/* ---------- Map view: controls floating over the map, legend in a card ---------- */
+/* ---------- Map view: controls in a rounded bar above the map, legend in a card below ---------- */
 :root .map-box {
   border: 0;
   background: #f6fafc;
 }
 
-/* Pulled down over the top of the map by the negative bottom margin. */
 :root #map-view .map-toolbar {
-  position: relative;
-  z-index: 3;
-  align-self: flex-start;
-  margin: 0 0 -44px 8px;
-  padding: 6px 8px;
-  background: rgb(255 255 255 / 0.96);
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: var(--surface);
   border-radius: 999px;
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.14);
-}
-
-/* The instructions are long for a floating bar; they are also in the "?" popover. */
-:root #map-view .map-toolbar .hint {
-  display: none;
-}
-
-:root #map-view {
-  position: relative;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
 }
 
 :root #map-view .map-legend {
-  position: absolute;
-  left: 24px;
-  bottom: 22px;
   width: 320px;
-  margin: 0;
   padding: 10px 12px;
-  background: rgb(255 255 255 / 0.94);
+  background: var(--surface);
   border-radius: var(--radius);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
 }
 
 /* ---------- Groups: box plot ---------- */
