@@ -90,18 +90,6 @@ h1 {
   padding: 32px 16px 64px;
 }
 
-.hero {
-  display: grid;
-  gap: 16px;
-  padding-block: 24px 36px;
-  max-width: 780px;
-}
-
-.actions {
-  display: flex;
-  gap: 10px;
-}
-
 .btn {
   display: inline-block;
   font: inherit;
@@ -127,10 +115,23 @@ h1 {
   max-width: 820px;
 }
 
+/* The top of the page: the logo on the left, the title and introduction on the right. */
 .pagehead {
   display: grid;
-  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
   padding-bottom: 8px;
+}
+
+.pagehead h1 {
+  margin-bottom: 12px;
+}
+
+.app-logo {
+  width: 180px;
+  height: auto;
+  border-radius: var(--radius);
 }
 
 .lede {
@@ -167,6 +168,50 @@ h1 {
 .about code {
   font-family: var(--mono);
   font-size: 13px;
+}
+
+/* From sketch to website: the hand-drawn prototypes, one under the other, as wide as the page. */
+.sketches {
+  display: grid;
+  gap: 22px;
+}
+
+.sketches figure {
+  margin: 0;
+}
+
+.sketches a {
+  display: block;
+  cursor: zoom-in;
+}
+
+.sketches img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  transition: box-shadow 0.15s;
+}
+
+.sketches a:hover img {
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+.sketches figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* In the dialog, a sketch (wide, with small hand-written text) uses most of the screen. */
+.photo-dialog:has(img[src*='prototypes']) {
+  max-width: 94vw;
+}
+
+.photo-dialog img[src*='prototypes'] {
+  width: min(1400px, 90vw);
 }
 
 /* The project: text on the left, the university logo on the right. */
@@ -210,58 +255,10 @@ h1 {
   margin: 0;
 }
 
-.about h3 {
-  margin: 18px 0 8px;
-  font-size: 15px;
-}
-
-/* Data processing: the original format next to ours, for one example species. */
-.before-after {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 8px;
-}
-
-.before-after > div {
-  min-width: 0;
-  padding: 12px;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  font-size: 13.5px;
-}
-
-.before-after p {
-  margin: 0;
-  color: var(--ink-2);
-}
-
-.before-after p + p {
-  margin-top: 8px;
-}
-
-.before-after .ba-label {
-  margin-bottom: 8px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.before-after pre {
-  margin: 0 0 8px;
-  padding: 8px 10px;
-  overflow-x: auto;
-  background: var(--bg);
-  border-radius: 6px;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
 @media (max-width: 700px) {
+  .pagehead,
   .project,
-  .sources,
-  .before-after {
+  .sources {
     grid-template-columns: 1fr;
   }
 }
@@ -284,7 +281,7 @@ body.app .topbar-in {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 360px; /* sidebar | views | details */
+  grid-template-columns: 300px minmax(0, 1fr) 360px; /* sidebar | views | details */
   grid-template-rows: minmax(0, 1fr);
   transition: grid-template-columns 0.25s ease; /* the side panels slide open and closed */
 }
@@ -297,17 +294,17 @@ body.app .topbar-in {
    re-wrap and the charts are not redrawn at every step) and fades out; the part that does not
    fit is cut off. Collapsed: only the toggle button stays visible in a narrow strip. */
 .sidebar > :not(.sidebar-toggle) {
-  min-width: calc(280px - 2 * 14px); /* open width minus the padding */
+  min-width: calc(300px - 2 * 14px - 16px); /* open width, padding and a scrollbar */
   transition: opacity 0.15s;
 }
 
-.details > :not(.sidebar-toggle) {
+.details > :not(.sidebar-toggle, .details-rail) {
   min-width: calc(360px - 1px); /* open width minus the border */
   transition: opacity 0.15s;
 }
 
 .workspace.sidebar-hidden .sidebar > :not(.sidebar-toggle),
-.workspace.details-hidden .details > :not(.sidebar-toggle) {
+.workspace.details-hidden .details > :not(.sidebar-toggle, .details-rail) {
   visibility: hidden; /* also takes it out of the keyboard (Tab) order */
   opacity: 0;
 }
@@ -321,7 +318,7 @@ body.app .topbar-in {
 }
 
 .workspace.details-hidden {
-  grid-template-columns: 280px minmax(0, 1fr) 44px;
+  grid-template-columns: 300px minmax(0, 1fr) 44px;
 }
 
 .workspace.sidebar-hidden.details-hidden {
@@ -346,6 +343,7 @@ body.app .topbar-in {
   position: absolute;
   top: 10px;
   right: 10px;
+  z-index: 2; /* above the panel's sections, so all of it can be clicked */
   display: inline-flex;
   align-items: center;
   padding: 4px;
@@ -360,6 +358,43 @@ body.app .topbar-in {
 .sidebar-toggle:hover {
   color: var(--ink);
   background: var(--rule);
+}
+
+/* Closed right panel: the Cell and Species icons under its button, to open it on that tab. */
+.details-rail {
+  position: absolute;
+  top: 46px;
+  left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workspace:not(.details-hidden) .details-rail {
+  display: none;
+}
+
+.details-rail button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.details-rail button:hover {
+  color: var(--accent);
+  background: var(--chip);
+}
+
+.details-rail .tab-icon {
+  margin: 0;
+  vertical-align: 0;
 }
 
 .sidebar {
@@ -405,6 +440,9 @@ body.app .topbar-in {
 /* ---------- Sidebar ---------- */
 .side-group {
   display: grid;
+  /* The column is as wide as the panel, never wider: otherwise a long input (with a larger
+     font) would push the "+" next to it out of the panel. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
 }
 
@@ -875,7 +913,8 @@ body.app .topbar-in {
   stroke-width: 1.5;
 }
 
-/* The median and mean are drawn on top of the box; the mouse passes through them to the box. */
+/* The median and mean are drawn on top of the box; the mouse passes through them (their
+   targets, .stat-hit, are added later, above the dots). */
 .boxplot .median {
   stroke: var(--a);
   stroke-width: 4;
@@ -887,6 +926,16 @@ body.app .topbar-in {
   stroke: var(--surface);
   stroke-width: 1.5;
   pointer-events: none;
+}
+
+.boxplot .stat-hit {
+  fill: transparent;
+}
+
+/* The box whose statistics are in the tooltip. */
+.boxplot .row.stats-shown .box {
+  stroke: var(--ink);
+  stroke-width: 2;
 }
 
 .boxplot .selected {
@@ -1222,7 +1271,9 @@ body.app .topbar-in {
 .range-wrap canvas {
   display: block;
   width: 100%;
-  border-radius: 6px;
+  background: var(--surface); /* the sea, framed like the map of the Map view */
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   cursor: grab;
   touch-action: none;
 }
@@ -1324,4 +1375,69 @@ body.app .topbar-in {
 
 .legend-row .swatch {
   flex: none;
+}
+
+/* Icon before each tab name (public/icons, from Icons8). The PNG is used as a mask, so the icon
+   takes the colour of the tab's text: grey, or the selected colour, in any style. */
+.tab-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  background-color: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+/* Enlarged image (a bird photo or sonogram in Explore, a prototype in About), centred over the
+   dimmed page. */
+.photo-dialog {
+  max-width: min(92vw, 960px);
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+}
+
+.photo-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.photo-dialog figure {
+  margin: 0;
+}
+
+.photo-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+.photo-dialog figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.photo-dialog figcaption a {
+  color: inherit;
+}
+
+.photo-dialog .close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.85);
+  cursor: pointer;
 }

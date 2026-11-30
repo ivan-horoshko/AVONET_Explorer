@@ -511,6 +511,12 @@ select:focus-visible {
   cursor: pointer;
 }
 
+/* The column under the mouse gets a light tint over its whole height, so it is clear which bar
+   a click will pick, even when the bar itself is only a few pixels tall. */
+#hist .bar-hit:hover {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
 #hist .bin:hover .bar {
   fill: var(--ink-2);
 }
@@ -711,53 +717,109 @@ select:focus-visible {
   }
 }
 
-/* Enlarged photo (Species tab › click the photo), centred over the dimmed page. */
-.photo-dialog {
-  max-width: min(92vw, 960px);
-  padding: 12px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+/* "?" of the Trait menu: its popover is as wide as the sidebar, like the filter helps. */
+#trait-section {
+  position: relative;
 }
 
-.photo-dialog::backdrop {
-  background: rgb(0 0 0 / 0.4);
+#trait-section .help {
+  position: static; /* the popover is placed relative to the section */
 }
 
-.photo-dialog figure {
-  margin: 0;
-}
-
-.photo-dialog img {
-  display: block;
-  max-width: 100%;
-  max-height: 80vh;
-  margin: 0 auto;
-  border-radius: 6px;
-}
-
-.photo-dialog figcaption {
-  margin-top: 8px;
-  font-size: 12px;
+#trait-section .popover {
+  left: 0;
+  right: 0;
+  top: 34px; /* just below the "Trait" heading and its button */
+  width: auto;
+  font-size: 12.5px;
   color: var(--ink-2);
 }
 
-.photo-dialog figcaption a {
-  color: inherit;
+#trait-section .popover summary {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
 }
 
-.photo-dialog .close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 30px;
-  height: 30px;
+#trait-section .popover .source {
+  margin-bottom: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Same size and alignment as the "?" of the filters. */
+#trait-section .ghost.round {
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
+  padding: 0;
+  font-size: 12px;
+}
+
+/* Species tab › sound (xeno-canto): what it is, sonogram, player and credit. */
+.sound {
+  margin: 0 0 12px;
+}
+
+.sound-title {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+/* The sonogram is a button, like the photo: clicking it shows it bigger (.photo-dialog). */
+.sonogram-open {
+  display: block;
+  width: 100%;
+  padding: 0;
   border: 0;
-  border-radius: 50%;
-  font-size: 20px;
-  line-height: 1;
-  color: var(--ink);
-  background: rgb(255 255 255 / 0.85);
-  cursor: pointer;
+  background: none;
+  cursor: zoom-in;
+}
+
+.photo-dialog .sonogram-scroll {
+  width: min(900px, 86vw);
+  overflow-x: auto;
+}
+
+.photo-dialog .sonogram-large {
+  height: min(400px, 60vh);
+  max-width: none; /* wider than the dialog: it scrolls */
+  max-height: none;
+  margin: 0;
+}
+
+.sound-kind {
+  text-decoration: underline dotted; /* hover for what it means */
+  text-underline-offset: 3px;
+}
+
+.sound .sonogram {
+  display: block;
+  width: 100%;
+  height: 100px; /* a very wide image: show its beginning, at this height */
+  object-fit: cover;
+  object-position: left;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.sound audio {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-top: 6px;
+}
+
+.sound figcaption,
+.sound-note {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.sound figcaption a {
+  color: inherit;
 }

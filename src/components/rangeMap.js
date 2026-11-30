@@ -3,7 +3,9 @@
 //   in the pair's colours; cells shared by all three are dark grey.
 // - Legend: hover a row to highlight those cells; click it to keep the highlight and zoom to them
 //   (click again to return to the full view).
-// - Zoom with Ctrl + scroll (⌘ on a Mac) or the +/− buttons, drag to move, Reset to go back.
+// - Zoom with Ctrl + scroll (⌘ on a Mac) or the +/− buttons, out as far as the whole world;
+//   drag to move, Reset to go back to the view of the ranges.
+// - Looks like the Map view: same projection, grey land, white borders over the cells.
 // - Hovering a cell shows where it is and which of the compared species occur there.
 import * as d3 from 'd3'
 import { helpButton } from './help.js'
@@ -11,6 +13,8 @@ import { showTooltip, hideTooltip } from './tooltip.js'
 
 const MAX_ZOOM = 20
 const STRIPE = 4 // width of each stripe (cells shared by two species), in screen pixels
+const FADED = 0.35 // opacity of the other cells while a legend row is highlighted
+const LAND = '#d3d8d5' // same grey as the land of the Map view (NO_DATA in mapView.js)
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 const MODIFIER = IS_MAC ? '⌘' : 'Ctrl'
 
@@ -20,7 +24,8 @@ const RANGES_HELP = `<p>Each square is a 1° cell of the world (the same grid as
   <p>Each species has its colour. A cell shared by two species is striped in both colours; one
   shared by all three is dark grey.</p>
   <p>Hover a cell for its countries and species. Hover a legend row to highlight those cells,
-  and click it to zoom to them. ${MODIFIER} + scroll zooms, drag moves the map.</p>`
+  and click it to zoom to them. ${MODIFIER} + scroll zooms (out to the whole world), drag moves
+  the map, and Reset returns to the view of the ranges.</p>`
 
 /**
  * @param {HTMLElement} section  Empty element to fill with the map and its legend.
@@ -65,6 +70,7 @@ export function createRangeMap(section, data, colorVars) {
   let highlighted = null // legend key kept highlighted (clicked)
   let hovered = null // legend key under the mouse
   let transform = d3.zoomIdentity // current zoom: scale k and shift (x, y)
+  let minZoom = 1 // scale at which the whole world fits (set by layout())
 
   // Cells grouped by their west edge (a whole number of degrees), to find the cell under the mouse.
   const cellsByColumn = d3.group(data.cells, (c) => c.west)
@@ -147,7 +153,7 @@ export function createRangeMap(section, data, colorVars) {
     }
     const cellsByGroup = d3.group(owners.keys(), (c) => groupKey(owners.get(c)))
 
-    projection = d3.geoEqualEarth().fitExtent(
+    projection = d3.geoNaturalEarth1().fitExtent(
       [
         [6, 6],
         [width - 6, height - 6],
@@ -157,8 +163,9 @@ export function createRangeMap(section, data, colorVars) {
     const path = d3.geoPath(projection)
     shapes = {
       sphere: new Path2D(path({ type: 'Sphere' })),
-      graticule: new Path2D(path(d3.geoGraticule10())),
-      land: cellsShape(data.cells.map((c) => c.id)), // every grid cell is land
+      land: new Path2D(path(data.world.land)),
+      // Coastlines and borders between countries.
+      outlines: new Path2D(path(data.world.land) + path(data.world.borders)),
     }
     groups = new Map(
       Array.from(cellsByGroup, ([key, cells]) => [
@@ -174,9 +181,14 @@ export function createRangeMap(section, data, colorVars) {
       [0, 0],
       [width, height],
     ])
+    // The identity transform shows the ranges. The world (the projected sphere) is usually
+    // bigger than that: allow zooming out until it fits, and moving anywhere on it.
+    const [[x0, y0], [x1, y1]] = path.bounds({ type: 'Sphere' })
+    minZoom = Math.min(1, width / (x1 - x0), height / (y1 - y0))
+    zoom.scaleExtent([minZoom, MAX_ZOOM])
     zoom.translateExtent([
-      [0, 0],
-      [width, height],
+      [Math.min(0, x0), Math.min(0, y0)],
+      [Math.max(width, x1), Math.max(height, y1)],
     ])
     canvasSelection.call(zoom.transform, d3.zoomIdentity)
   }
@@ -237,22 +249,18 @@ export function createRangeMap(section, data, colorVars) {
     screenPixels()
     ctx.clearRect(0, 0, width, height)
 
-    // Background: the globe, latitude/longitude lines and the land (all grid cells).
+    // Background: the outline of the globe and the land.
     mapPixels()
-    ctx.fillStyle = cssColor('--bg')
-    ctx.fill(shapes.sphere)
     ctx.lineWidth = 1 / k // keep lines equally thin at any zoom
     ctx.strokeStyle = cssColor('--rule')
     ctx.stroke(shapes.sphere)
-    ctx.lineWidth = 0.5 / k
-    ctx.stroke(shapes.graticule)
-    ctx.fillStyle = cssColor('--chip')
+    ctx.fillStyle = LAND
     ctx.fill(shapes.land)
 
     // The groups of cells. When a legend row is highlighted, the other groups are faded.
     const active = hovered ?? highlighted
     for (const [key, group] of groups) {
-      ctx.globalAlpha = active !== null && key !== active ? 0.15 : 1
+      ctx.globalAlpha = active !== null && key !== active ? FADED : 1
       mapPixels()
       if (group.slots.length === 1) {
         ctx.fillStyle = cssColor(colorVars[group.slots[0]])
@@ -281,6 +289,12 @@ export function createRangeMap(section, data, colorVars) {
     }
     ctx.globalAlpha = 1
 
+    // Outlines on top: the same white borders as in the Map view.
+    mapPixels()
+    ctx.lineWidth = 0.9 / k
+    ctx.strokeStyle = '#fff'
+    ctx.stroke(shapes.outlines)
+
     resetButton.disabled = k === 1 && x === 0 && y === 0
   }
 
@@ -293,7 +307,7 @@ export function createRangeMap(section, data, colorVars) {
     const [x0, x1] = d3.extent(corners, (p) => p[0])
     const [y0, y1] = d3.extent(corners, (p) => p[1])
     const fit = 0.85 / Math.max((x1 - x0) / width, (y1 - y0) / height)
-    const k = Math.max(1, Math.min(MAX_ZOOM, fit))
+    const k = Math.max(minZoom, Math.min(MAX_ZOOM, fit))
     // Move the centre of those cells to the centre of the map, at scale k.
     const target = d3.zoomIdentity
       .translate(width / 2, height / 2)

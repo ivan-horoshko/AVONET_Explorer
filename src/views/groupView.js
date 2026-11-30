@@ -10,6 +10,7 @@ import { GROUPS, TRAITS, groupName, traitLabel } from '../data/fields.js'
 import { FILTERS, matchesFilters } from '../data/filters.js'
 import { showTooltip, hideTooltip } from '../components/tooltip.js'
 import { onResize } from '../components/resize.js'
+import { loadSaved, save } from '../utils/session.js'
 import { withUnit } from '../utils/format.js'
 
 const MAX_DOTS = 250 // species drawn as dots per group (all are used for the statistics)
@@ -54,7 +55,8 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
             <p><b>Log scale.</b> Equal distances on the axis mean equal ratios (×2, ×10), so small
             and large values both stay readable. Untick it for a linear axis, where a few large
             values can squash the rest.</p>
-            <p><b>Interact.</b> Click a row to filter by that group, click a dot to see the
+            <p><b>Interact.</b> Point at a row (an empty part of it, or the mean or median) for the
+            group's statistics, or at a dot for that species. Click a row to filter by that group, click a dot to see the
             species, and click it again (or press Esc) to deselect.</p>
           </div>
         </span>
@@ -78,9 +80,26 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
   for (const [key, { label }] of Object.entries(GROUPS)) {
     groupSelect.append('option').attr('value', key).text(label)
   }
-  groupSelect.on('change', draw)
-  sortSelect.on('change', draw)
-  logCheck.on('change', draw)
+  // Group by, Sort by and Log scale are restored after a page refresh (utils/session.js).
+  const saved = loadSaved().groups
+  if (saved && GROUPS[saved.group]) {
+    groupSelect.property('value', saved.group)
+    sortSelect.property('value', saved.sort)
+    logCheck.property('checked', saved.log)
+  }
+  const changed = () => {
+    save({
+      groups: {
+        group: groupSelect.property('value'),
+        sort: sortSelect.property('value'),
+        log: logCheck.property('checked'),
+      },
+    })
+    draw()
+  }
+  groupSelect.on('change', changed)
+  sortSelect.on('change', changed)
+  logCheck.on('change', changed)
 
   // Help popover next to Log scale: opens with the ? button, closes with Esc or a click elsewhere.
   const helpBtn = container.querySelector('#log-help-btn')
@@ -116,8 +135,10 @@ export function create(container, data, state, { selectSpecies, deselectSpecies,
   }
 
   function draw() {
-    const width = chart.node().clientWidth
-    if (width === 0) return // the Groups tab is hidden: nothing to draw yet
+    if (chart.node().clientWidth === 0) return // the Groups tab is hidden: nothing to draw yet
+    // The space inside the padding, so that the drawing is exactly as wide as it is shown.
+    const { paddingLeft, paddingRight } = getComputedStyle(chart.node())
+    const width = chart.node().clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
     chart.selectAll('*').remove()
 
     const groupKey = groupSelect.property('value')
@@ -200,11 +221,17 @@ function drawBoxPlots(chart, width, groups, options) {
   // 1. SVG and inner area (the usual d3 margin convention).
   const innerWidth = width - margin.left - margin.right
   const innerHeight = groups.length * rowHeight
+  const height = innerHeight + margin.top + margin.bottom
+  // While a side panel slides, the chart is not redrawn yet (see onResize): the viewBox makes
+  // the drawing stretch horizontally with the available width until the sharp redraw. The height
+  // stays fixed, so the rows do not move.
   const svg = chart
     .append('svg')
     .attr('class', 'boxplot')
-    .attr('width', width)
-    .attr('height', innerHeight + margin.top + margin.bottom)
+    .attr('width', '100%')
+    .attr('height', height)
+    .attr('viewBox', `0 0 ${width} ${height}`)
+    .attr('preserveAspectRatio', 'none')
     // A click on the bare SVG (outside the rows) deselects the species. Clicks that bubble up
     // from a row or a dot have another target, so they are ignored here.
     .on('click', (event) => {
@@ -316,17 +343,8 @@ function drawBoxPlots(chart, width, groups, options) {
     .attr('width', (d) => Math.max(2, x(d.q3) - x(d.q1)))
     .attr('height', boxHeight)
     .attr('rx', 4)
-    .on('mousemove', (event, d) =>
-      showTooltip(
-        event,
-        `<b>${d.name}</b> · ${d3.format(',')(d.n)} species<br>
-         Mean ${withUnit(d.mean, unit)} · median ${withUnit(d.median, unit)}<br>
-         Middle 50%: ${withUnit(d.q1, unit)} – ${withUnit(d.q3, unit)}`,
-      ),
-    )
-    .on('mouseleave', hideTooltip)
 
-  // Median line and mean diamond (the mouse passes through them to the box, see CSS).
+  // Median line and mean diamond (their mouse targets are added further down, above the dots).
   rows
     .append('line')
     .attr('class', 'median')
@@ -376,6 +394,40 @@ function drawBoxPlots(chart, width, groups, options) {
       // Clicking the selected species again deselects it.
       if (d.species.id === selectedSpecies) onDeselect()
       else onDotClick(d.species.id)
+    })
+
+  // Invisible targets on the median line and the mean diamond, above the dots' hit circles, so
+  // the group's statistics can be reached even in a row full of dots.
+  rows
+    .append('rect')
+    .attr('class', 'stat-hit')
+    .attr('x', (d) => x(d.median) - 5)
+    .attr('width', 10)
+    .attr('height', boxHeight)
+  rows
+    .append('circle')
+    .attr('class', 'stat-hit')
+    .attr('cx', (d) => x(d.mean))
+    .attr('cy', middle)
+    .attr('r', 9)
+
+  // The group's statistics show anywhere on its row except over a species dot (which shows that
+  // species instead). The events of everything in the row reach the row itself.
+  rows
+    .on('mousemove', function (event, d) {
+      const overDot = event.target.classList.contains('dot-hit')
+      d3.select(this).classed('stats-shown', !overDot)
+      if (overDot) return
+      showTooltip(
+        event,
+        `<b>${d.name}</b> · ${d3.format(',')(d.n)} species<br>
+         Mean ${withUnit(d.mean, unit)} · median ${withUnit(d.median, unit)}<br>
+         Middle 50%: ${withUnit(d.q1, unit)} – ${withUnit(d.q3, unit)}`,
+      )
+    })
+    .on('mouseleave', function () {
+      d3.select(this).classed('stats-shown', false)
+      hideTooltip()
     })
 
   // The species selected in Details › Species, circled in its group.

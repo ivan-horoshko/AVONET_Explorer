@@ -2,14 +2,17 @@
 // every part of the page and connects them through the shared state.
 import { loadData } from './data/load.js'
 import { createState, MAX_COMPARED } from './state.js'
+import { loadSaved, save } from './utils/session.js'
 import { createTabs } from './components/tabs.js'
 import { createSearch } from './components/search.js'
+import { createDetailsPanel } from './components/detailsPanel.js'
 import { createCellPanel } from './panels/cellPanel.js'
 import { createSpeciesPanel } from './panels/speciesPanel.js'
 import { createFilters } from './components/filters.js'
 import { createComparisonList } from './components/comparisonList.js'
 import { TRAITS, traitLabel } from './data/fields.js'
 import { matchesFilters } from './data/filters.js'
+import { helpButton } from './components/help.js'
 import * as mapView from './views/mapView.js'
 import * as groupView from './views/groupView.js'
 import * as compareView from './views/compareView.js'
@@ -17,28 +20,49 @@ import * as compareView from './views/compareView.js'
 // The tabs work even while the data is loading. The open view is also written on the workspace
 // (data-tab="map" | "groups" | "compare") so the CSS can show sidebar parts only for some views.
 const workspace = document.querySelector('.workspace')
-const detailTabs = createTabs(document.querySelector('#detail-tabs'))
-createTabs(document.querySelector('#view-tabs'), (name) => {
+// The open tabs and the choices made are remembered for a page refresh (utils/session.js).
+const saved = loadSaved()
+const detailTabs = createTabs(document.querySelector('#detail-tabs'), (name) =>
+  save({ detailTab: name }),
+)
+const viewTabs = createTabs(document.querySelector('#view-tabs'), (name) => {
   workspace.dataset.tab = name
+  save({ viewTab: name })
 })
+// A link can ask for a tab (explore.html#groups, used by the cards of the home page); it wins over
+// the saved one. It is then removed from the address, so a refresh keeps the tab open by then.
+const linkedTab = ['map', 'groups', 'compare'].find((name) => location.hash === `#${name}`)
+if (linkedTab) history.replaceState(null, '', location.pathname + location.search)
+const openTab = linkedTab ?? saved.viewTab
+if (openTab) viewTabs.select(openTab)
+if (saved.detailTab) detailTabs.select(saved.detailTab)
+// The right panel: hidden until something is selected or its button is pressed.
+const detailsPanel = createDetailsPanel(
+  workspace,
+  document.querySelector('#details-toggle'),
+  detailTabs,
+)
 
 loadData()
   .then((data) => {
     const state = createState({
-      trait: 'handWingIndex', // trait chosen in the sidebar
-      filters: {}, // "Species shown" filters, e.g. { migration: 3 } (see data/filters.js)
-      selectedSpecies: null, // id of the species shown in Details › Species
+      trait: TRAITS[saved.trait] ? saved.trait : 'handWingIndex', // chosen in the sidebar
+      filters: saved.filters ?? {}, // "Species shown" filters, e.g. { migration: 3 } (see data/filters.js)
+      // id of the species shown in Details › Species
+      selectedSpecies: data.species[saved.selectedSpecies] ? saved.selectedSpecies : null,
       // Species in the comparison, up to MAX_COMPARED: [{ id, slot }]. The slot (0, 1, 2) is the
       // species' colour; it keeps it until removed.
-      compared: [],
+      compared: (saved.compared ?? []).filter((c) => data.species[c.id]).slice(0, MAX_COMPARED),
       compareLayout: savedLayout(), // 'expanded' or 'grid' (sidebar › Layout)
-      selectedCell: null, // id of the map cell clicked in the Map view
+      // id of the map cell clicked in the Map view
+      selectedCell: data.cells[saved.selectedCell] ? saved.selectedCell : null,
     })
 
-    // Selecting a species (from the search or a dot in Groups) also opens the Species tab.
+    // Selecting a species (search preview, comparison list, cell list or a dot in Groups) also
+    // opens the panel on the Species tab.
     function selectSpecies(id) {
       state.set({ selectedSpecies: id })
-      detailTabs.select('species')
+      detailsPanel.show('species')
     }
 
     function deselectSpecies() {
@@ -83,6 +107,27 @@ loadData()
     traitSelect.value = state.get().trait
     traitSelect.addEventListener('change', () => state.set({ trait: traitSelect.value }))
 
+    // "?" of the Trait menu: what the chosen trait measures, and the others folded below.
+    document
+      .querySelector('#trait-head')
+      .insertAdjacentHTML('beforeend', helpButton('trait-help', 'About the traits', ''))
+    const traitHelpBox = document.querySelector('#trait-help')
+    const definition = (key) => `<p><strong>${TRAITS[key].label}:</strong> ${TRAITS[key].help}</p>`
+    let helpTrait = null
+    const traitHelp = {
+      update({ trait }) {
+        if (trait === helpTrait) return
+        helpTrait = trait
+        const others = Object.keys(TRAITS).filter((key) => key !== trait)
+        traitHelpBox.innerHTML = `${definition(trait)}
+          <details>
+            <summary>The other traits (${others.length})</summary>
+            ${others.map(definition).join('')}
+          </details>
+          <p class="source">Species averages; definitions from the AVONET dataset.</p>`
+      },
+    }
+
     const filters = createFilters(
       document.querySelector('#filters'),
       document.querySelector('#clear-filters'),
@@ -92,7 +137,12 @@ loadData()
 
     createSearch(document.querySelector('#search'), data.species, {
       onPreview: (species) => selectSpecies(species.id),
-      onAdd: (species) => addToComparison(species.id),
+      // Adding also selects the species, but does not open a hidden panel.
+      onAdd: (species) => {
+        state.set({ selectedSpecies: species.id })
+        detailTabs.select('species')
+        addToComparison(species.id)
+      },
     })
     const comparisonList = createComparisonList(
       document.querySelector('#comparison-list'),
@@ -116,21 +166,15 @@ loadData()
       onAdd: addToComparison,
     })
 
-    // Show/hide the sidebar and the details panel (both shown by default).
-    const workspace = document.querySelector('.workspace')
-    for (const [id, cls, name] of [
-      ['#sidebar-toggle', 'sidebar-hidden', 'sidebar'],
-      ['#details-toggle', 'details-hidden', 'details'],
-    ]) {
-      const toggle = document.querySelector(id)
-      toggle.addEventListener('click', () => {
-        const hidden = workspace.classList.toggle(cls)
-        toggle.setAttribute('aria-expanded', !hidden)
-        const label = `${hidden ? 'Show' : 'Hide'} ${name}`
-        toggle.setAttribute('aria-label', label)
-        toggle.title = label
-      })
-    }
+    // Show/hide the sidebar (shown by default).
+    const sidebarToggle = document.querySelector('#sidebar-toggle')
+    sidebarToggle.addEventListener('click', () => {
+      const hidden = workspace.classList.toggle('sidebar-hidden')
+      sidebarToggle.setAttribute('aria-expanded', !hidden)
+      const label = `${hidden ? 'Show' : 'Hide'} sidebar`
+      sidebarToggle.setAttribute('aria-label', label)
+      sidebarToggle.title = label
+    })
 
     // Esc clears the selected cell, unless a menu or text field is being used or a help popover
     // is open (Esc closes that first). Capture phase: runs before the popovers close themselves.
@@ -169,7 +213,25 @@ loadData()
       },
     }
 
+    // Clicking a cell on the map opens the panel on the Cell tab (also after opening a species
+    // from the list of the previous cell). Other state changes leave the open tab alone.
+    let shownCell = state.get().selectedCell
+    const cellTab = {
+      update({ selectedCell }) {
+        if (selectedCell !== shownCell && selectedCell != null) detailsPanel.show('cell')
+        shownCell = selectedCell
+      },
+    }
+
+    // Save the choices on every change, for a page refresh.
+    const remember = {
+      update({ trait, filters, selectedSpecies, compared, selectedCell }) {
+        save({ trait, filters, selectedSpecies, compared, selectedCell })
+      },
+    }
+
     const parts = [
+      traitHelp,
       filters,
       counts,
       comparisonList,
@@ -179,6 +241,9 @@ loadData()
       speciesPanel,
       map,
       cellPanel,
+      cellTab,
+      detailsPanel,
+      remember,
     ]
     for (const part of parts) {
       state.subscribe(part.update)

@@ -21,8 +21,8 @@ const SETTLE_MS = 120
 // Land without data (no species there, or none left after the filters).
 const NO_DATA = '#d3d8d5'
 
-// Sequential blue ramp, light to dark (7 classes, as in the reference design).
-const RAMP = ['#cddbff', '#a3b8f7', '#7d97ee', '#5872e0', '#4152cc', '#2e3492', '#1d1f66']
+// Sequential yellow - green - blue scale, light to dark, 7 classes (ColorBrewer "YlGnBu").
+const RAMP = ['#edf8b1', '#c7e9b4', '#7fcdbb', '#41b6c4', '#1d91c0', '#225ea8', '#0c2c84']
 
 /** [west, south, east, north] boxes for the "Jump to" menu. */
 const REGIONS = {
@@ -225,8 +225,8 @@ export function create(container, data, state) {
       baseCtx.stroke(p)
     })
 
-    baseCtx.lineWidth = 0.5 / k
-    baseCtx.strokeStyle = 'rgba(255,255,255,0.55)'
+    baseCtx.lineWidth = 0.9 / k
+    baseCtx.strokeStyle = '#fff'
     baseCtx.stroke(bordersPath)
     baseCtx.stroke(landPath) // coastlines: the same line as the borders inside the countries
     baseCtx.restore()

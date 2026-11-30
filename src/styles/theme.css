@@ -1,0 +1,188 @@
+/* The visual style on top of the layout (main.css, explore.css): header, headings, controls, the
+   map controls and legend, and the colours of the box plot. Loaded after those files;
+   `:root` in front of a selector lets it win over the same selector there. */
+
+:root {
+  font-variant-numeric: tabular-nums;
+}
+
+:root body.app {
+  font-size: 13px;
+}
+
+/* ---------- Top bar ---------- */
+:root .topbar {
+  background: var(--header);
+  border: 0;
+}
+
+:root .brand {
+  color: #fff;
+  font: var(--brand-font);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The logo is on a white tile: its green would not show on the green bar. */
+:root .brand img {
+  border-radius: var(--radius-control);
+}
+
+/* On narrow screens the menu moves below the name instead of squeezing it. */
+:root .topbar-in {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+:root .brand {
+  white-space: nowrap;
+}
+
+:root .nav a {
+  color: #e3f2ec;
+  border-radius: 0;
+}
+
+:root .nav a:hover,
+:root .nav a[aria-current='page'] {
+  background: none;
+  color: #fff;
+  box-shadow: inset 0 -3px 0 var(--highlight);
+}
+
+/* ---------- Headings and labels: sentence case, in the text font ---------- */
+:root :is(.side-label, .eyebrow, .kicker, .legend-title, .view-title span) {
+  font-family: var(--body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+:root .side-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+:root :is(.eyebrow, .kicker) {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* View titles: "Hand-wing index — average trait per cell". */
+:root .view-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+:root .view-title span {
+  order: 2;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* In Compare the prefix reads first: "Comparing A · B". */
+:root .view-title.compare-title span {
+  order: 0;
+}
+
+:root .stats dd {
+  color: var(--accent);
+}
+
+/* ---------- Controls ---------- */
+:root select {
+  appearance: none;
+  padding-right: 28px;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23667' stroke-width='1.5'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+}
+
+:root :is(select, .ghost, .btn, input) {
+  border-radius: var(--radius-control);
+}
+
+:root .btn-group .ghost {
+  border-radius: 0;
+}
+
+:root .btn-group .ghost:first-child {
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+}
+
+:root .btn-group .ghost:last-child {
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+:root .ghost.round {
+  border-radius: 50%;
+}
+
+:root .tabs button[aria-selected='true'] {
+  color: var(--accent);
+  border-bottom: 3px solid var(--accent);
+}
+
+:root .btn:not(.secondary, :disabled) {
+  background: var(--accent);
+  color: #fff;
+}
+
+:root .add-button {
+  background: var(--accent);
+}
+
+:root .segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+:root a:not(.btn, .brand, .nav a) {
+  color: var(--accent);
+}
+
+/* ---------- Map view: controls in a rounded bar above the map, legend in a card below ---------- */
+:root .map-box {
+  border: 0;
+  background: #f6fafc;
+}
+
+:root #map-view .map-toolbar {
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+}
+
+:root #map-view .map-legend {
+  width: 320px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+}
+
+/* ---------- Groups: box plot ---------- */
+:root .boxplot .box {
+  fill: var(--box-fill);
+  stroke: var(--accent);
+}
+
+:root .boxplot .median {
+  stroke: #14523f;
+}
+
+:root .legend .swatch.box {
+  background: var(--box-fill);
+  border-color: var(--accent);
+}

@@ -53,15 +53,18 @@ AVONET_Explorer/
 │   ├── prepare-data.js      # Converts data/ into compact files in public/data/
 │   └── fetch-sounds.py      # Looks up one xeno-canto recording per species (sounds.json)
 ├── public/
-│   └── data/                # Converted data loaded by the browser
+│   ├── data/                # Converted data loaded by the browser
+│   └── images/              # Logos; home/ has the screenshots of the home page
 └── src/
     ├── main.js              # Entry point of the explorer: creates the parts and connects them
     ├── state.js             # State shared between the parts (e.g. the selected species)
     ├── data/
     │   ├── load.js          # Loads the files in public/data/
-    │   └── fields.js        # Labels and units of the species fields
+    │   ├── fields.js        # Labels and units of the species fields
+    │   └── islands.js       # Names of some island groups, shown with the country
     ├── components/
     │   ├── tabs.js          # Tab switching (views and details)
+    │   ├── detailsPanel.js  # Opens and closes the right (Details) panel
     │   ├── search.js        # Species search with suggestions and "+" (add to comparison)
     │   ├── help.js          # "?" buttons with a short explanation (Compare)
     │   ├── filters.js       # Sidebar › Species shown (Migration, Lifestyle, Diet)
@@ -77,14 +80,20 @@ AVONET_Explorer/
     │   ├── groupView.js     # Groups tab (trait across groups)
     │   └── compareView.js   # Compare tab (species comparison)
     ├── utils/
-    │   └── format.js        # Number and unit formatting
+    │   ├── format.js        # Number and unit formatting
+    │   ├── session.js       # Remembers the choices for a page refresh
+    │   ├── photo.js         # Species photos (Avicommons) and their credit line
+    │   └── sound.js         # Species sound player (xeno-canto) and its credit line
     └── styles/
         ├── variables.css    # Colours, fonts and sizes
-        └── main.css         # Page and component styles
+        ├── theme.css        # Visual style on top of the layout
+        ├── main.css         # Page and component styles
+        └── home.css         # Home page only
 ```
 
 ## External code and libraries
 
+- Icons (`public/icons/`): [Icons8](https://icons8.com).
 - [d3.js](https://d3js.org) v7: scales, axes, statistics and drawing.
 - [topojson-client](https://github.com/topojson/topojson-client) and
   [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth): map outlines.

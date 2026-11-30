@@ -56,7 +56,7 @@ export function create(container, data) {
             <h3 class="subhead">Traits, as percentile among all species</h3>
             ${helpButton('star-help', 'About the star plot', starHelp(data.species.length))}
           </div>
-          <svg class="star" viewBox="-28 0 416 340" role="img"
+          <svg class="star" viewBox="-64 0 452 340" role="img"
             aria-label="Star plot comparing the species"></svg>
         </section>
         <section class="compare-table">
