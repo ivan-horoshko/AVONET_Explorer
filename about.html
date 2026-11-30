@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/src/styles/variables.css" />
     <link rel="stylesheet" href="/src/styles/main.css" />
     <link rel="stylesheet" href="/src/styles/theme.css" />
+    <script type="module" src="/src/about.js"></script>
   </head>
   <body>
     <header class="topbar">
@@ -56,8 +57,21 @@
               dataset is AVONET, and we planned the views with prototypes before writing the code.
             </p>
             <ul class="people">
-              <li>Gonçalo Silva <span>115950</span></li>
-              <li>Ivan Horoshko <span>120603</span></li>
+              <li>
+                Gonçalo Silva ·
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://github.com/goncalooliveirasilva"
+                  >github.com/goncalooliveirasilva</a
+                >
+              </li>
+              <li>
+                Ivan Horoshko ·
+                <a target="_blank" rel="noopener noreferrer" href="https://github.com/ivan-horoshko"
+                  >github.com/ivan-horoshko</a
+                >
+              </li>
             </ul>
             <p>
               Source code:
@@ -130,21 +144,26 @@
         </p>
         <ul>
           <li>
-            <b>Overview: Map.</b> The average of the chosen trait over the species in each 1° cell.
+            <b>Overview: Map.</b> The average of the chosen trait over the species in each 1° cell
+            of the world. Zoom, move, or jump to a region; click a cell to see its species.
           </li>
           <li>
             <b>Zoom and filter: Groups and the filters.</b> Box plots of the trait for each group of
-            birds (diet, lifestyle, habitat, migration…), and filters on the species shown.
+            birds (diet, lifestyle, habitat, migration…), with the species as dots; click a group to
+            filter by it. The filters on the left (migration, lifestyle, diet) apply to the Map and
+            Groups.
           </li>
           <li>
-            <b>Details on demand: Compare, the Cell and Species panels and the tooltips.</b> Up to
-            three species side by side, the species of a cell, and the card of a species.
+            <b>Details on demand: Compare, the right panel and the tooltips.</b> Compare puts up to
+            three species side by side: their ranges on a map, a star plot of their traits as
+            percentiles, and a table of values. The right panel shows the selected cell (its species
+            and a histogram of the trait) or the selected species (photo, sound and traits).
+            Tooltips give the exact values.
           </li>
         </ul>
         <p>
-          Each view has a <b>?</b> that explains its chart: for example percentiles in the star
-          plot, the 5th–95th percentile whiskers of the box plots, and which species are drawn as
-          dots.
+          The <b>?</b> buttons explain the charts, the traits and the filters, using the definitions
+          of the AVONET dataset.
         </p>
       </section>
 
@@ -160,6 +179,12 @@
             Range maps are approximate, and a 1° cell only says the species occurs somewhere in it.
           </li>
           <li>Groups with more than 250 species show a sample of them as dots.</li>
+          <li>
+            Photos and sounds are matched to the species by scientific name, so some species have
+            none (photos for 9,205 species, recordings for 10,381). One photo or recording cannot
+            show how much a species varies.
+          </li>
+          <li>Photos, sounds and sonograms are loaded from other websites: they need internet.</li>
         </ul>
       </section>
 
@@ -167,31 +192,83 @@
         <h2>Use of AI</h2>
         <p>
           We used Claude (Anthropic) as a programming assistant to write and review parts of the
-          code (the data scripts and some of the views and components), to check the data
-          processing, and to help with the wording of explanations. We designed the website, made
-          the decisions, and reviewed and tested all of the code and text.
+          code (the data scripts and the views and components), to check the data processing, and to
+          help with the wording of explanations. We designed the website, made the decisions, and
+          reviewed and tested all of the code and text.
         </p>
       </section>
 
       <section>
         <h2>Software</h2>
+        <ul>
+          <li>
+            <a target="_blank" rel="noopener noreferrer" href="https://d3js.org">d3.js</a> v7: the
+            charts and maps.
+          </li>
+          <li>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://github.com/topojson/topojson-client"
+              >topojson-client</a
+            >: the world outlines.
+          </li>
+          <li>
+            <a target="_blank" rel="noopener noreferrer" href="https://vitejs.dev">Vite</a>: builds
+            the website.
+          </li>
+          <li>
+            <a target="_blank" rel="noopener noreferrer" href="https://colorbrewer2.org"
+              >ColorBrewer</a
+            >: the colours of the map (YlGnBu).
+          </li>
+          <li>
+            <a target="_blank" rel="noopener noreferrer" href="https://fonts.google.com"
+              >Google Fonts</a
+            >: the fonts Anton and Poppins.
+          </li>
+          <li>
+            <a target="_blank" rel="noopener noreferrer" href="https://icons8.com">Icons8</a>: the
+            icons.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>From sketch to website</h2>
         <p>
-          <a target="_blank" rel="noopener noreferrer" href="https://d3js.org">d3.js</a> v7 for the
-          charts and maps,
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="https://github.com/topojson/topojson-client"
-            >topojson-client</a
-          >
-          for the world outlines, and
-          <a target="_blank" rel="noopener noreferrer" href="https://vitejs.dev">Vite</a> to build
-          the site.
+          Before writing any code, we drew a prototype of each view by hand. Here they are, for fun:
+          compare them with the views today.
         </p>
-        <p>
-          Icons by
-          <a target="_blank" rel="noopener noreferrer" href="https://icons8.com">Icons8</a>.
-        </p>
+        <div class="sketches">
+          <figure>
+            <a href="./images/prototypes/map.png"
+              ><img
+                src="./images/prototypes/map.png"
+                alt="Hand-drawn prototype of the Map view"
+                loading="lazy"
+            /></a>
+            <figcaption>Map: how does a trait vary across the world?</figcaption>
+          </figure>
+          <figure>
+            <a href="./images/prototypes/groups.png"
+              ><img
+                src="./images/prototypes/groups.png"
+                alt="Hand-drawn prototype of the Groups view"
+                loading="lazy"
+            /></a>
+            <figcaption>Groups: does a trait differ between groups of birds?</figcaption>
+          </figure>
+          <figure>
+            <a href="./images/prototypes/compare.png"
+              ><img
+                src="./images/prototypes/compare.png"
+                alt="Hand-drawn prototype of the Compare view"
+                loading="lazy"
+            /></a>
+            <figcaption>Compare: how do species differ in their traits and ranges?</figcaption>
+          </figure>
+        </div>
       </section>
     </main>
   </body>

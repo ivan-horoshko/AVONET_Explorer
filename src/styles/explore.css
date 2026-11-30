@@ -717,57 +717,6 @@ select:focus-visible {
   }
 }
 
-/* Enlarged photo (Species tab › click the photo), centred over the dimmed page. */
-.photo-dialog {
-  max-width: min(92vw, 960px);
-  padding: 12px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
-}
-
-.photo-dialog::backdrop {
-  background: rgb(0 0 0 / 0.4);
-}
-
-.photo-dialog figure {
-  margin: 0;
-}
-
-.photo-dialog img {
-  display: block;
-  max-width: 100%;
-  max-height: 80vh;
-  margin: 0 auto;
-  border-radius: 6px;
-}
-
-.photo-dialog figcaption {
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-
-.photo-dialog figcaption a {
-  color: inherit;
-}
-
-.photo-dialog .close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: 50%;
-  font-size: 20px;
-  line-height: 1;
-  color: var(--ink);
-  background: rgb(255 255 255 / 0.85);
-  cursor: pointer;
-}
-
 /* "?" of the Trait menu: its popover is as wide as the sidebar, like the filter helps. */
 #trait-section {
   position: relative;

@@ -157,6 +157,50 @@ h1 {
   font-size: 13px;
 }
 
+/* From sketch to website: the hand-drawn prototypes, one under the other, as wide as the page. */
+.sketches {
+  display: grid;
+  gap: 22px;
+}
+
+.sketches figure {
+  margin: 0;
+}
+
+.sketches a {
+  display: block;
+  cursor: zoom-in;
+}
+
+.sketches img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  transition: box-shadow 0.15s;
+}
+
+.sketches a:hover img {
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+.sketches figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* In the dialog, a sketch (wide, with small hand-written text) uses most of the screen. */
+.photo-dialog:has(img[src*='prototypes']) {
+  max-width: 94vw;
+}
+
+.photo-dialog img[src*='prototypes'] {
+  width: min(1400px, 90vw);
+}
+
 /* The project: text on the left, the university logo on the right. */
 .project {
   display: grid;
@@ -1330,4 +1374,56 @@ body.app .topbar-in {
   background-color: currentColor;
   -webkit-mask: center / contain no-repeat;
   mask: center / contain no-repeat;
+}
+
+/* Enlarged image (a bird photo or sonogram in Explore, a prototype in About), centred over the
+   dimmed page. */
+.photo-dialog {
+  max-width: min(92vw, 960px);
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+}
+
+.photo-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.photo-dialog figure {
+  margin: 0;
+}
+
+.photo-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+.photo-dialog figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.photo-dialog figcaption a {
+  color: inherit;
+}
+
+.photo-dialog .close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.85);
+  cursor: pointer;
 }
