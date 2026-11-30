@@ -54,13 +54,14 @@ AVONET_Explorer/
 │   └── fetch-sounds.py      # Looks up one xeno-canto recording per species (sounds.json)
 ├── public/
 │   ├── data/                # Converted data loaded by the browser
-│   └── images/              # UA logo; home/ has the screenshots of the home page
+│   └── images/              # Logos; home/ has the screenshots of the home page
 └── src/
     ├── main.js              # Entry point of the explorer: creates the parts and connects them
     ├── state.js             # State shared between the parts (e.g. the selected species)
     ├── data/
     │   ├── load.js          # Loads the files in public/data/
-    │   └── fields.js        # Labels and units of the species fields
+    │   ├── fields.js        # Labels and units of the species fields
+    │   └── islands.js       # Names of some island groups, shown with the country
     ├── components/
     │   ├── tabs.js          # Tab switching (views and details)
     │   ├── detailsPanel.js  # Opens and closes the right (Details) panel

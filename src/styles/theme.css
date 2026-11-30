@@ -21,6 +21,24 @@
   font: var(--brand-font);
   text-transform: uppercase;
   letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The logo is on a white tile: its green would not show on the green bar. */
+:root .brand img {
+  border-radius: var(--radius-control);
+}
+
+/* On narrow screens the menu moves below the name instead of squeezing it. */
+:root .topbar-in {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+:root .brand {
+  white-space: nowrap;
 }
 
 :root .nav a {

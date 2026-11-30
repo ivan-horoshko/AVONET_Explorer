@@ -10,6 +10,12 @@ Files come from the `ELEData.zip` archive on figshare (linked from the article).
 Map outlines: [world-atlas](https://github.com/topojson/world-atlas) `countries-50m.json`
 (Natural Earth 1:50m, public domain), installed with npm.
 
+## Logo
+
+`logo.jpg` and `logo-simplified.jpeg` are the original images of the two logos. The site uses crops
+of them: `public/images/logo.png` (About page) and `public/images/logo-simplified.png` (header and
+tab icon).
+
 ## How the data is prepared
 
 The browser does not use the original files directly. The range table alone is 150 MB, the grid
@@ -130,5 +136,6 @@ song of lower quality.
 - `data.species[i]`: `id`, every field of the `species.json` table above, and `cells` (ids of the
   cells of its range, taken from `ranges.bin`).
 - `data.cells[c]`: `id`, `worldId`, `west`, `south`, `north`, `countries` (country names) and
-  `species` (ids of the species present, built from `ranges.bin` when the page loads).
+  `species` (ids of the species present, built from `ranges.bin` when the page loads). Some island
+  cells have the name of the island group in `countries` (see `src/data/islands.js`).
 - `data.world`: `land` and `borders` (GeoJSON) for the map background.

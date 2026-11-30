@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
     <title>About - AVONET Explorer</title>
+    <link rel="icon" type="image/png" href="./images/logo-simplified.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       rel="stylesheet"
@@ -18,7 +19,10 @@
   <body>
     <header class="topbar">
       <div class="topbar-in">
-        <a class="brand" href="./index.html">AVONET Explorer</a>
+        <a class="brand" href="./index.html">
+          <img src="./images/logo-simplified.png" width="36" height="36" alt="" />
+          AVONET Explorer
+        </a>
         <nav class="nav" aria-label="Main">
           <a href="./index.html">Home</a>
           <a href="./explore.html">Explore</a>
@@ -29,12 +33,15 @@
 
     <main class="wrap about">
       <div class="pagehead">
-        <h1>About</h1>
-        <p class="lede">
-          AVONET Explorer is an interactive website to explore the shape, ecology and geography of
-          the 11,009 bird species in the AVONET dataset: how beaks, wings, legs and body mass vary
-          across the world, between groups of birds, and between individual species.
-        </p>
+        <img class="app-logo" src="./images/logo.png" alt="AVONET Explorer logo" />
+        <div>
+          <h1>About</h1>
+          <p class="lede">
+            AVONET Explorer is an interactive website to explore the shape, ecology and geography of
+            the 11,009 bird species in the AVONET dataset: how beaks, wings, legs and body mass vary
+            across the world, between groups of birds, and between individual species.
+          </p>
+        </div>
       </div>
 
       <section>
@@ -105,7 +112,8 @@
           <dd>
             BirdLife International species distribution maps (2019), as provided in the AVONET data
             package: the presence of each species in the 19,561 land cells of a 1° equal-area
-            (Behrmann) grid, with the country of each cell.
+            (Behrmann) grid, with the country of each cell. We added the names of some island groups
+            (Azores, Madeira, Canary Islands, Galápagos and Hawaii), from the position of the cell.
           </dd>
           <dt>World outlines</dt>
           <dd>
@@ -192,9 +200,9 @@
         <h2>Use of AI</h2>
         <p>
           We used Claude (Anthropic) as a programming assistant to write and review parts of the
-          code (the data scripts and the views and components), to check the data processing, and to
-          help with the wording of explanations. We designed the website, made the decisions, and
-          reviewed and tested all of the code and text.
+          code (the data scripts, the views and components, and the home page), to check the data
+          processing, and to help with the wording of explanations. The logos were AI-generated. We
+          directed the design, made the decisions, and reviewed and tested all of the code and text.
         </p>
       </section>
 

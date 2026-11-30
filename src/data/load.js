@@ -9,6 +9,7 @@
 //
 // `cells` and `species` are numbers (ids): data.cells[id] and data.species[id] give the objects.
 import { feature, mesh } from 'topojson-client'
+import { placeNames } from './islands.js'
 
 // import.meta.env.BASE_URL comes from `base` in vite.config.js, so the URLs work on any host.
 const url = (file) => `${import.meta.env.BASE_URL}data/${file}`
@@ -58,7 +59,7 @@ export async function loadData() {
 
   const cells = []
   for (let c = 0; c < cellsFile.count; c++) {
-    cells.push({
+    const cell = {
       id: c,
       worldId: cellsFile.worldId[c],
       west: cellsFile.west[c],
@@ -66,7 +67,9 @@ export async function loadData() {
       north: cellsFile.north[c],
       countries: cellsFile.cellCountries[c].map((k) => cellsFile.countries[k]),
       species: speciesOfCell[c],
-    })
+    }
+    cell.countries = placeNames(cell) // e.g. 'Portugal' → 'Azores (Portugal)'
+    cells.push(cell)
   }
 
   // `photosLoaded` resolves once every species that has a photo got it: one photo per species,
