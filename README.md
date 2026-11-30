@@ -53,7 +53,8 @@ AVONET_Explorer/
 │   ├── prepare-data.js      # Converts data/ into compact files in public/data/
 │   └── fetch-sounds.py      # Looks up one xeno-canto recording per species (sounds.json)
 ├── public/
-│   └── data/                # Converted data loaded by the browser
+│   ├── data/                # Converted data loaded by the browser
+│   └── images/              # UA logo; home/ has the screenshots of the home page
 └── src/
     ├── main.js              # Entry point of the explorer: creates the parts and connects them
     ├── state.js             # State shared between the parts (e.g. the selected species)
@@ -85,7 +86,8 @@ AVONET_Explorer/
     └── styles/
         ├── variables.css    # Colours, fonts and sizes
         ├── theme.css        # Visual style on top of the layout
-        └── main.css         # Page and component styles
+        ├── main.css         # Page and component styles
+        └── home.css         # Home page only
 ```
 
 ## External code and libraries
