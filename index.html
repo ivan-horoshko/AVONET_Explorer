@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Explore the shape, ecology and geography of the 11,009 bird species in the AVONET dataset."
+    />
     <title>AVONET Explorer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
@@ -13,8 +17,9 @@
     <link rel="stylesheet" href="/src/styles/variables.css" />
     <link rel="stylesheet" href="/src/styles/main.css" />
     <link rel="stylesheet" href="/src/styles/theme.css" />
+    <link rel="stylesheet" href="/src/styles/home.css" />
   </head>
-  <body>
+  <body class="home">
     <header class="topbar">
       <div class="topbar-in">
         <a class="brand" href="./index.html">AVONET Explorer</a>
@@ -26,14 +31,196 @@
       </div>
     </header>
 
-    <main class="wrap">
-      <div class="hero">
-        <h1>[Some cool slogan or so here]</h1>
-        <div class="actions">
-          <a class="btn" href="./explore.html">Explorer</a>
-          <a class="btn secondary" href="./about.html">About</a>
+    <main>
+      <!-- Hero: title, button and number of species, next to a photo -->
+      <div class="band hero">
+        <div class="inner hero-in">
+          <div class="hero-text">
+            <h1>Explore the world&rsquo;s birds</h1>
+            <p class="lede">
+              See how beaks, wings, legs and body mass vary across the world, between groups of
+              birds and between individual species.
+            </p>
+            <div class="hero-actions">
+              <a class="btn" href="./explore.html">Open the explorer</a>
+              <p class="figure"><b>11,009</b> bird species</p>
+            </div>
+          </div>
+          <figure class="hero-photo">
+            <img
+              src="https://static.avicommons.org/librol2-259132211-900.jpg"
+              width="900"
+              height="675"
+              alt="A lilac-breasted roller perched on a thorny branch"
+            />
+            <figcaption>
+              Lilac-breasted Roller &middot; Photo: Zein et Carlo &middot;
+              <a
+                target="_blank"
+                rel="noopener noreferrer license"
+                href="https://creativecommons.org/licenses/by-nc/3.0/"
+                >CC BY-NC 3.0</a
+              >
+              &middot; via
+              <a target="_blank" rel="noopener noreferrer" href="https://avicommons.org"
+                >Avicommons</a
+              >
+              &middot; cropped and resized by Avicommons
+            </figcaption>
+          </figure>
         </div>
       </div>
+
+      <!-- The three views; each card opens the explorer on that tab -->
+      <section class="band" aria-labelledby="views-title">
+        <div class="inner">
+          <h2 id="views-title">Three ways to explore</h2>
+          <ul class="features">
+            <li class="feature">
+              <h3>
+                <span
+                  class="icon"
+                  style="
+                    -webkit-mask-image: url(./icons/europe.png);
+                    mask-image: url(./icons/europe.png);
+                  "
+                  aria-hidden="true"
+                ></span>
+                <a href="./explore.html#map">Map</a>
+              </h3>
+              <p>The average of a trait over the species living in each part of the world.</p>
+              <img
+                src="./images/home/map.webp"
+                width="960"
+                height="600"
+                alt="The Map view: a world map coloured by the average of a trait"
+                loading="lazy"
+              />
+            </li>
+            <li class="feature">
+              <h3>
+                <span
+                  class="icon"
+                  style="
+                    -webkit-mask-image: url(./icons/candle-sticks.png);
+                    mask-image: url(./icons/candle-sticks.png);
+                  "
+                  aria-hidden="true"
+                ></span>
+                <a href="./explore.html#groups">Groups</a>
+              </h3>
+              <p>Compare a trait between groups of birds, by diet, lifestyle, habitat and more.</p>
+              <img
+                src="./images/home/groups.webp"
+                width="960"
+                height="600"
+                alt="The Groups view: box plots of a trait for each group of birds"
+                loading="lazy"
+              />
+            </li>
+            <li class="feature">
+              <h3>
+                <span
+                  class="icon"
+                  style="
+                    -webkit-mask-image: url(./icons/scales--v1.png);
+                    mask-image: url(./icons/scales--v1.png);
+                  "
+                  aria-hidden="true"
+                ></span>
+                <a href="./explore.html#compare">Compare</a>
+              </h3>
+              <p>Put up to three species side by side: their ranges, shapes and measurements.</p>
+              <img
+                src="./images/home/compare.webp"
+                width="960"
+                height="600"
+                alt="The Compare view: a map with the ranges of three species"
+                loading="lazy"
+              />
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Expandable list of what the dataset measures -->
+      <section class="band tinted" aria-labelledby="measured-title">
+        <div class="inner narrow">
+          <h2 id="measured-title">What&rsquo;s measured</h2>
+          <p class="intro">
+            Every value is a species average, from 90,371 measurement records of museum specimens
+            and live birds.
+          </p>
+          <details>
+            <summary>Beak</summary>
+            <p>
+              Length, measured both from the base of the skull (culmen) and from the nostrils, and
+              width and depth at the nostrils.
+            </p>
+          </details>
+          <details>
+            <summary>Wing</summary>
+            <p>
+              Wing length, secondary length and Kipp&rsquo;s distance (from the first secondary
+              feather to the wing tip). The hand-wing index is Kipp&rsquo;s distance corrected for
+              wing size.
+            </p>
+          </details>
+          <details>
+            <summary>Tail and leg</summary>
+            <p>Tail length, and the length of the tarsus (the lower leg).</p>
+          </details>
+          <details>
+            <summary>Body mass</summary>
+            <p>The weight of the species in grams, averaged over males and females.</p>
+          </details>
+          <details>
+            <summary>Ecology and geography</summary>
+            <p>
+              Habitat, diet, lifestyle and migration, and where each species lives: its range on the
+              map, range size and latitude.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <!-- Large preview of the explorer -->
+      <section class="band" aria-labelledby="preview-title">
+        <div class="inner preview">
+          <h2 id="preview-title">From the whole world to one species</h2>
+          <p class="intro">
+            Start with the overview, filter the species, then click a cell or a bird for its
+            details.
+          </p>
+          <img
+            src="./images/home/explorer.webp"
+            width="1600"
+            height="1000"
+            alt="The explorer: filters on the left, the world map in the middle and the species of one map cell on the right"
+            loading="lazy"
+          />
+        </div>
+      </section>
     </main>
+
+    <footer class="band footer">
+      <div class="inner footer-in">
+        <div>
+          <p>
+            <b>AVONET Explorer</b> was made by Gon&ccedil;alo Silva and Ivan Horoshko for the course
+            44156 Information Visualization, University of Aveiro, 2026/27.
+          </p>
+          <p>
+            Data: AVONET (Tobias et al. 2022,
+            <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/ele.13898"
+              >doi:10.1111/ele.13898</a
+            >) and BirdLife International range maps (2019). Map outlines: Natural Earth. Photos:
+            Avicommons. Sounds: xeno-canto. Icons: Icons8.
+          </p>
+          <p><a href="./about.html">About the data and methods</a></p>
+        </div>
+        <img class="ua-logo" src="./images/ua-logo.png" alt="Universidade de Aveiro" />
+      </div>
+    </footer>
   </body>
 </html>

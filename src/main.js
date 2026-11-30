@@ -29,7 +29,12 @@ const viewTabs = createTabs(document.querySelector('#view-tabs'), (name) => {
   workspace.dataset.tab = name
   save({ viewTab: name })
 })
-if (saved.viewTab) viewTabs.select(saved.viewTab)
+// A link can ask for a tab (explore.html#groups, used by the cards of the home page); it wins over
+// the saved one. It is then removed from the address, so a refresh keeps the tab open by then.
+const linkedTab = ['map', 'groups', 'compare'].find((name) => location.hash === `#${name}`)
+if (linkedTab) history.replaceState(null, '', location.pathname + location.search)
+const openTab = linkedTab ?? saved.viewTab
+if (openTab) viewTabs.select(openTab)
 if (saved.detailTab) detailTabs.select(saved.detailTab)
 // The right panel: hidden until something is selected or its button is pressed.
 const detailsPanel = createDetailsPanel(
